@@ -9,7 +9,7 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 export default defineConfig({
   plugins: lazyPlugins(() => [
     tanstackStart(),
-    nitroV2Plugin({ preset: "node-server" }),
+    nitroV2Plugin({ preset: "cloudflare" }),
     react(),
     redact(),
     tailwindcss(),
