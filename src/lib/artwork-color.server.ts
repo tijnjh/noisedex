@@ -9,7 +9,7 @@ export const extractArtworkColors = cached(async (url: string) => {
     throw new Error("Not an itunes artwork url");
   }
 
-  const response = await fetch(source, { signal: AbortSignal.timeout(3000), redirect: "error" });
+  const response = await fetch(source, { signal: AbortSignal.timeout(3000), redirect: "manual" });
   if (!response.ok) throw new Error("Artwork unavailable");
 
   const image = Buffer.from(await response.arrayBuffer());
