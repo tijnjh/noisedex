@@ -58,14 +58,12 @@ function RootComponent() {
               aria-hidden="true"
               style={{ "--theme-color": color, "--theme-middle": middle } as CSSProperties}
             />
-            {color && (
-              <div
-                key={color}
-                aria-hidden="true"
-                className="pointer-events-none fixed inset-x-0 -top-1.75 z-100000000 hidden h-3 max-md:pointer-coarse:block"
-                style={{ backgroundColor: color }}
-              />
-            )}
+            <div
+              key={color ?? "default"}
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-x-0 -top-1.75 z-100000000 hidden h-3 bg-(--theme-color,#e4e4e7) dark:bg-(--theme-color,#27272a) max-md:pointer-coarse:block"
+              style={{ "--theme-color": color } as CSSProperties}
+            />
 
             <LazyMotion features={domAnimation} strict>
               <SkulletProvider mode="system">
