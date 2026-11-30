@@ -71,7 +71,7 @@ function Article({ article }: { article: WikipediaSummary }) {
         <p className="whitespace-pre-line">{article.extract}</p>
       </Collapsible.Panel>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 max-md:flex-row-reverse max-md:[&>a]:mr-auto">
         {(overflows || open) && (
           <Collapsible.Trigger ref={hapticTrigger} className="btn">
             <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
