@@ -120,6 +120,7 @@ function ArtistChip({ artist }: { artist: Artist }) {
         color={artist.style.color}
         to="/$itunesId"
         params={{ itunesId: encodeItunesId(artist.itunesId) }}
+        vt={{ title: `artist-${artist.itunesId}` }}
       >
         {artist.artistName}
       </Chip>
