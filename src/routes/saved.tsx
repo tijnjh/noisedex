@@ -8,6 +8,7 @@ import { scrollRegions } from "#lib/scroll-regions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AnimatePresence, LazyMotion, MotionConfig, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
+import { hapticTrigger } from "ios-haptics";
 import { useState } from "react";
 
 export const Route = createFileRoute("/saved")({
@@ -91,6 +92,7 @@ function SavedChip({ entry, onRemove }: { entry: SavedEntry; onRemove: () => voi
       subtitle={subtitle}
       trailing={
         <button
+          ref={hapticTrigger}
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${entry.title} from saved`}

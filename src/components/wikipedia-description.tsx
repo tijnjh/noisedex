@@ -3,6 +3,7 @@ import { GenreList } from "#components/genre-list";
 import type { WikipediaSummary } from "#lib/api/platforms/wikipedia";
 import { Collapsible } from "@base-ui/react/collapsible";
 import { hapticTrigger } from "ios-haptics";
+import { TextMorph } from "torph/react";
 import { useEffect, useRef, useState } from "react";
 
 const sampleArticle: WikipediaSummary = {
@@ -73,7 +74,9 @@ function Article({ article }: { article: WikipediaSummary }) {
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
         {(overflows || open) && (
           <Collapsible.Trigger ref={hapticTrigger} className="btn">
-            {open ? "show less" : "show more"}
+            <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
+              {open ? "show less" : "show more"}
+            </TextMorph>
           </Collapsible.Trigger>
         )}
         <a

@@ -7,6 +7,7 @@ import { useAtom } from "jotai";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useState, type ReactNode } from "react";
+import { TextMorph } from "torph/react";
 import { BookmarkIcon } from "./bookmark-icon";
 import { LogoGlyph } from "./logo-glyph";
 import { Switch } from "./switch";
@@ -207,7 +208,9 @@ function SortButton({ filters }: { filters: ReturnType<typeof useGenreFilters> }
       aria-label={`Sorted by ${filters.sort.value}; sort by ${filters.nextSort.value}`}
       className="btn size-9 shrink-0 justify-center px-0 text-sm"
     >
-      {filters.sort.label}
+      <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
+        {filters.sort.label}
+      </TextMorph>
     </button>
   );
 }
