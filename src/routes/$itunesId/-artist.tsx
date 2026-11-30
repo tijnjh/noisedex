@@ -32,7 +32,7 @@ import { hapticTrigger } from "ios-haptics";
 import type { ResultAlbum, ResultMusicArtist, ResultMusicTrack } from "itunes-store-api";
 import { Collapsible } from "@base-ui/react/collapsible";
 import { cn } from "cn";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { TextMorph } from "torph/react";
 
 const musicRoute = getRouteApi("/$itunesId/");
@@ -230,18 +230,6 @@ const shownCollaborators = 24;
 
 function Collaborators({ collaborators }: { collaborators: Collaborator[] }) {
   const [open, setOpen] = useState(false);
-  const [previewHeight, setPreviewHeight] = useState<number>();
-  const previewRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const preview = previewRef.current;
-    if (!preview) return;
-
-    const observer = new ResizeObserver(() => setPreviewHeight(preview.offsetHeight));
-
-    observer.observe(preview);
-    return () => observer.disconnect();
-  }, [collaborators]);
 
   if (!collaborators.length) return;
 
@@ -263,19 +251,17 @@ function Collaborators({ collaborators }: { collaborators: Collaborator[] }) {
       {chips(collaborators, "max-lg:hidden")}
 
       <Collapsible.Root
-        className="lg:hidden"
+        className="flex flex-col gap-grid-gap lg:hidden"
         open={open}
         onOpenChange={setOpen}
-        data-preview-collapsible
-        style={{ "--preview-height": `${previewHeight ?? 0}px` } as CSSProperties}
       >
-        <div ref={previewRef} aria-hidden={open || undefined} data-preview>
-          {chips(collaborators.slice(0, shownCollaborators))}
-        </div>
+        {chips(collaborators.slice(0, shownCollaborators))}
 
-        <Collapsible.Panel data-preview-panel>{chips(collaborators)}</Collapsible.Panel>
+        <Collapsible.Panel data-collapsible-panel>
+          {chips(collaborators.slice(shownCollaborators))}
+        </Collapsible.Panel>
 
-        <Collapsible.Trigger ref={hapticTrigger} className="mt-3 btn">
+        <Collapsible.Trigger ref={hapticTrigger} className="btn self-start">
           <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
             {open ? "show less" : `show all ${collaborators.length}`}
           </TextMorph>
