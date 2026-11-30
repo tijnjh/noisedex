@@ -1,8 +1,9 @@
+import { upstreamFailureHeader } from "#lib/constants";
 import { throttleCrawler } from "#lib/crawler-throttle.server";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 
 export default createServerEntry({
-  fetch(request, options) {
+  async fetch(request, options) {
     const url = new URL(request.url);
     const host = process.env.CANONICAL_HOST || "noisedex.com";
 
@@ -22,6 +23,14 @@ export default createServerEntry({
       if (throttled) return throttled;
     }
 
-    return handler.fetch(request, options);
+    const response = await handler.fetch(request, options);
+    if (!response.headers.has(upstreamFailureHeader)) return response;
+
+    const headers = new Headers(response.headers);
+    headers.delete(upstreamFailureHeader);
+    headers.set("Retry-After", "300");
+    headers.set("Cache-Control", "no-store");
+
+    return new Response(response.body, { status: 503, headers });
   },
 });

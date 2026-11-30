@@ -3,7 +3,10 @@ import * as catalog from "./itunes-catalog";
 
 const attempts = 2;
 
-// retries once, since itunes fails now and then, and logs why (the client only throws the status text)
+// the client only throws the status text, and a block or rate limit won't clear in 300ms
+const blocked = /^(Forbidden|Too Many Requests)$/;
+
+// retries once, since itunes fails now and then, and logs why
 function resilient<Args extends unknown[], T>(name: string, load: (...args: Args) => Promise<T>) {
   return async (...args: Args) => {
     for (let attempt = 1; ; attempt++) {
@@ -11,7 +14,7 @@ function resilient<Args extends unknown[], T>(name: string, load: (...args: Args
         return await load(...args);
       } catch (error) {
         console.error(`itunes ${name} failed (attempt ${attempt}/${attempts})`, args, error);
-        if (attempt >= attempts) throw error;
+        if (attempt >= attempts || blocked.test((error as Error).message)) throw error;
         await new Promise((resolve) => setTimeout(resolve, 300));
       }
     }
