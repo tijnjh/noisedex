@@ -7,6 +7,7 @@ import { StatusPage } from "#components/status-page";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
 import type { Artist, Genre } from "#lib/api/platforms/everynoise-data";
+import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import { siteName } from "#lib/constants";
 import { pageHead } from "#lib/head";
@@ -98,7 +99,7 @@ function RouteComponent() {
 
           <div className="mb-32 grid grid-cols-responsive gap-3">
             {genre.artists.map((artist) => (
-              <ArtistChip key={artist.id} artist={artist} />
+              <ArtistChip key={artist.spotifyId} artist={artist} />
             ))}
           </div>
         </ContentPane>
@@ -111,11 +112,24 @@ function ArtistChip({ artist }: { artist: Artist }) {
   const track = previewPlayback(artist.preview);
   const hoverProps = useHoverPlayAction(() => track, <TrackCard track={track} />);
 
+  if (artist.itunesId) {
+    return (
+      <Chip
+        containerProps={hoverProps}
+        color={artist.style.color}
+        to="/$itunesId"
+        params={{ itunesId: encodeItunesId(artist.itunesId) }}
+      >
+        {artist.artistName}
+      </Chip>
+    );
+  }
+
   return (
     <Chip
       containerProps={hoverProps}
       color={artist.style.color}
-      // everynoise only knows spotify ids, so jump to the best itunes match for the name
+      // not matched to itunes yet, so jump to the top search result
       to="/search"
       search={{ q: artist.artistName, lucky: true }}
     >
