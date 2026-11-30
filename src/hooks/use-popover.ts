@@ -1,4 +1,3 @@
-import { SmoothCorners } from "@lisse/react";
 import { createElement, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
