@@ -90,7 +90,7 @@ export function Layout({
                 style={{ viewTransitionName: artwork.vt }}
                 src={artwork.src}
                 alt={artwork.alt}
-                className="mx-auto mt-6 aspect-square w-full max-w-72"
+                className="mx-auto mt-6 aspect-square w-full max-w-72 lg:ml-0"
                 width={600}
                 height={600}
               />
