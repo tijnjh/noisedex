@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { createElement, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -13,8 +14,11 @@ export function usePopover(content: ReactNode) {
     if (!isOpen || !hasContent) return;
 
     const el = document.createElement("div");
-    el.className =
-      isOpen === "touch" ? "surface absolute" : "surface absolute pointer-coarse:hidden";
+    // enter only: the node is removed on close, which keeps a sweep across the grid snappy
+    el.className = cn(
+      "absolute origin-bottom-left surface transition-[opacity,scale] duration-125 ease-out starting:scale-97 starting:opacity-0 motion-reduce:starting:scale-100",
+      isOpen !== "touch" && "pointer-coarse:hidden",
+    );
 
     el.style.cssText = `position-anchor: ${anchor}; bottom: calc(anchor(top) + .75rem); left: anchor(left); position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline`;
     document.body.append(el);
