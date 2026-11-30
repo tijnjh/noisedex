@@ -1,4 +1,4 @@
-import { usePopover } from "#hooks/use-popover";
+import { usePopover } from "#components/popover";
 import { nowPlayingAtom, playOnHoverAtom, type PlaybackTrack } from "#lib/playback";
 import { cn } from "cn";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
@@ -53,7 +53,7 @@ const sampleTrack: PlaybackTrack = { title: "A track title", artist: "An artist"
 export function useHoverPlayAction(
   load: () => PlaybackTrack | undefined | Promise<PlaybackTrack | undefined>,
   popover?: ReactNode | ((playing: PlaybackTrack) => ReactNode),
-): HTMLAttributes<HTMLElement> {
+): { props: HTMLAttributes<HTMLElement>; popover: ReactNode } {
   const playOnHover = useAtomValue(playOnHoverAtom);
   const setNowPlaying = useSetAtom(nowPlayingAtom);
   const [playing, setPlaying] = useState<PlaybackTrack>();
@@ -65,7 +65,13 @@ export function useHoverPlayAction(
         ? popover(playing ?? sampleTrack)
         : undefined
       : popover;
-  const popoverProps = usePopover(
+
+  const {
+    props: popoverProps,
+    show,
+    hide,
+    popover: element,
+  } = usePopover(
     (playing || loading) && card != null ? (
       <PlayingPrefix loading={loading}>{card}</PlayingPrefix>
     ) : (
@@ -112,12 +118,12 @@ export function useHoverPlayAction(
     clearTimeout(hold.current?.timer);
 
     if (hold.current?.held) {
-      popoverProps.onMouseLeave();
+      hide();
       stop();
     } else hold.current = undefined;
   };
 
-  return {
+  const props: HTMLAttributes<HTMLElement> = {
     ...popoverProps,
     onPointerEnter(event) {
       if (event.pointerType === "mouse" && playOnHover) start();
@@ -135,7 +141,7 @@ export function useHoverPlayAction(
 
       current.timer = setTimeout(() => {
         current.held = true;
-        popoverProps.onMouseEnter({ currentTarget: target }, true);
+        show({ currentTarget: target }, true);
         start();
       }, 300);
     },
@@ -155,6 +161,8 @@ export function useHoverPlayAction(
       hold.current = undefined;
     },
   };
+
+  return { props, popover: element };
 }
 
 function PlayingPrefix({ loading, children }: { loading: boolean; children: ReactNode }) {

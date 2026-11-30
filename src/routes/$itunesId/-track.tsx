@@ -6,7 +6,7 @@ import { PlatformLinks } from "#components/platform-links";
 import { PlayAction } from "#components/play-action";
 import { SaveButton } from "#components/save-button";
 import { ExplicitBadge, TrackRow } from "#components/track-row";
-import { usePopover } from "#hooks/use-popover";
+import { usePopover } from "#components/popover";
 import * as $itunes from "#lib/api/platforms/itunes";
 import {
   encodeItunesId,
@@ -75,7 +75,7 @@ export function TrackPage({ track, artists, playback, albumTracks, accentColor }
   // a single has no album page of its own, so its track page stands in for it
   const isSingle = isSingleRelease(track.collectionName, track.trackCount);
 
-  const genrePopover = usePopover(
+  const genreHint = usePopover(
     <p>this genre comes from itunes and is often vague or non-specific</p>,
   );
 
@@ -126,11 +126,13 @@ export function TrackPage({ track, artists, playback, albumTracks, accentColor }
 
             <dt>
               <span
-                {...genrePopover}
+                {...genreHint.props}
                 className="cursor-help underline decoration-dotted underline-offset-4"
               >
                 genre
               </span>
+
+              {genreHint.popover}
             </dt>
             <dd className="wrap-anywhere capitalize">{track.primaryGenreName}</dd>
 

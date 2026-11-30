@@ -117,30 +117,38 @@ function RouteComponent() {
 
 function ArtistChip({ artist }: { artist: Artist }) {
   const track = previewPlayback(artist.preview);
-  const hoverProps = useHoverPlayAction(() => track, <TrackCard track={track} />);
+  const hover = useHoverPlayAction(() => track, <TrackCard track={track} />);
 
   if (artist.itunesId) {
     return (
-      <Chip
-        containerProps={hoverProps}
-        color={artist.style.color}
-        to="/$itunesId"
-        params={{ itunesId: encodeItunesId(artist.itunesId) }}
-      >
-        {artist.artistName}
-      </Chip>
+      <>
+        <Chip
+          containerProps={hover.props}
+          color={artist.style.color}
+          to="/$itunesId"
+          params={{ itunesId: encodeItunesId(artist.itunesId) }}
+        >
+          {artist.artistName}
+        </Chip>
+
+        {hover.popover}
+      </>
     );
   }
 
   return (
-    <Chip
-      containerProps={hoverProps}
-      color={artist.style.color}
-      // not matched to itunes yet, so jump to the top search result
-      to="/search"
-      search={{ q: artist.artistName, lucky: true }}
-    >
-      {artist.artistName}
-    </Chip>
+    <>
+      <Chip
+        containerProps={hover.props}
+        color={artist.style.color}
+        // not matched to itunes yet, so jump to the top search result
+        to="/search"
+        search={{ q: artist.artistName, lucky: true }}
+      >
+        {artist.artistName}
+      </Chip>
+
+      {hover.popover}
+    </>
   );
 }

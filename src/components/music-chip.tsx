@@ -15,31 +15,35 @@ export function MusicChip({
   const track = music.wrapperType === "track" ? music : undefined;
   const title = track ? track.trackName : trimItunesCollectionPostfix(music.collectionName);
 
-  const hoverProps = useHoverPlayAction(
+  const hover = useHoverPlayAction(
     () => (track ? itunesPlayback(track) : loadFirstTrack(music.collectionId)),
     track ? undefined : (playing) => <TrackCard track={playing} note="track 1" />,
   );
 
   return (
-    <Chip
-      containerProps={hoverProps}
-      artwork={music.artworkUrl60}
-      vt={
-        track
-          ? undefined
-          : {
-              title: `album-${music.collectionId}`,
-              img: `album-artwork-${music.collectionId}`,
-            }
-      }
-      subtitle={subtitle}
-      to="/$itunesId"
-      params={{
-        itunesId: encodeItunesId(track?.trackId ?? music.collectionId),
-      }}
-    >
-      {title}
-    </Chip>
+    <>
+      <Chip
+        containerProps={hover.props}
+        artwork={music.artworkUrl60}
+        vt={
+          track
+            ? undefined
+            : {
+                title: `album-${music.collectionId}`,
+                img: `album-artwork-${music.collectionId}`,
+              }
+        }
+        subtitle={subtitle}
+        to="/$itunesId"
+        params={{
+          itunesId: encodeItunesId(track?.trackId ?? music.collectionId),
+        }}
+      >
+        {title}
+      </Chip>
+
+      {hover.popover}
+    </>
   );
 }
 

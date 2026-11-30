@@ -5,17 +5,21 @@ import { TrackCard, useHoverPlayAction } from "./play-button";
 
 export function GenreChip({ genre }: { genre: Genre }) {
   const track = previewPlayback(genre.preview);
-  const hoverProps = useHoverPlayAction(() => track, <TrackCard track={track} />);
+  const hover = useHoverPlayAction(() => track, <TrackCard track={track} />);
 
   return (
-    <Chip
-      containerProps={hoverProps}
-      color={genre.style.color}
-      className="capitalize"
-      to="/genre/$slug"
-      params={{ slug: genreNameToSlug(genre.genreName) }}
-    >
-      {genre.genreName}
-    </Chip>
+    <>
+      <Chip
+        containerProps={hover.props}
+        color={genre.style.color}
+        className="capitalize"
+        to="/genre/$slug"
+        params={{ slug: genreNameToSlug(genre.genreName) }}
+      >
+        {genre.genreName}
+      </Chip>
+
+      {hover.popover}
+    </>
   );
 }

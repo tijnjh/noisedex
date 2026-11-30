@@ -1,4 +1,4 @@
-import { usePopover } from "#hooks/use-popover";
+import { usePopover } from "#components/popover";
 import { spotifyAppUri, type PlatformLink } from "#lib/platform-links";
 import type { MouseEvent } from "react";
 
@@ -33,11 +33,11 @@ export function PlatformLinks({
 }
 
 function IconLink({ link }: { link: PlatformLink }) {
-  const popoverProps = usePopover(<p>{link.name}</p>, { size: "w-max" });
+  const { props, popover } = usePopover(<p>{link.name}</p>, { size: "w-max" });
 
   return (
     <a
-      {...popoverProps}
+      {...props}
       href={link.href}
       onClick={openInDesktopApp}
       aria-label={link.name}
@@ -46,6 +46,8 @@ function IconLink({ link }: { link: PlatformLink }) {
       rel="noreferrer"
     >
       <img className="size-5" src={link.icon} alt="" />
+
+      {popover}
     </a>
   );
 }

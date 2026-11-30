@@ -1,5 +1,5 @@
 import { PlayButton, TrackCard } from "#components/play-button";
-import { usePopover } from "#hooks/use-popover";
+import { usePopover } from "#components/popover";
 import { useResolved } from "#hooks/use-resolved";
 import type { PlaybackTrack } from "#lib/playback";
 import { AnimatePresence } from "motion/react";
@@ -22,7 +22,7 @@ export function PlayAction({
   const color = useResolved(accentColor).value;
 
   const track = resolved.value?.track ?? {};
-  const popoverProps = usePopover(<TrackCard track={track} note={resolved.value?.note} />);
+  const { props, popover } = usePopover(<TrackCard track={track} note={resolved.value?.note} />);
 
   return (
     <AnimatePresence initial={false}>
@@ -34,8 +34,10 @@ export function PlayAction({
           exit={{ width: 0, opacity: 0 }}
         >
           <Skeleton loading={resolved.pending} label="Loading playback">
-            <PlayButton {...popoverProps} track={track} color={color} label="play" />
+            <PlayButton {...props} track={track} color={color} label="play" />
           </Skeleton>
+
+          {popover}
         </m.div>
       )}
     </AnimatePresence>
