@@ -6,7 +6,6 @@ import { TrackCard, useHoverPlayAction } from "./play-button";
 export function GenreChip({ genre }: { genre: Genre }) {
   const track = previewPlayback(genre.preview);
   const hoverProps = useHoverPlayAction(() => track, <TrackCard track={track} />);
-  const slug = genreNameToSlug(genre.genreName);
 
   return (
     <Chip
@@ -14,8 +13,7 @@ export function GenreChip({ genre }: { genre: Genre }) {
       color={genre.style.color}
       className="capitalize"
       to="/genre/$slug"
-      params={{ slug }}
-      vt={{ title: `genre-${slug}` }}
+      params={{ slug: genreNameToSlug(genre.genreName) }}
     >
       {genre.genreName}
     </Chip>
