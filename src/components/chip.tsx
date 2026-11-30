@@ -45,7 +45,7 @@ export function Chip({
         draggable={false}
         className={cn("btn min-w-0 grow px-0", subtitle && "h-full", className)}
       >
-        {color && <div className=" size-2 ml-3 -mr-2" style={{ backgroundColor: color }} />}
+        {color && <div className="-mr-2 ml-3 size-2 shrink-0" style={{ backgroundColor: color }} />}
 
         {subtitle ? (
           <span className="flex min-w-0 flex-col px-3 leading-tight">

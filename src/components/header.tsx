@@ -7,6 +7,7 @@ import { useAtom } from "jotai";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useState, type ReactNode } from "react";
+import { BookmarkIcon } from "./bookmark-icon";
 import { LogoGlyph } from "./logo-glyph";
 import { Switch } from "./switch";
 
@@ -25,15 +26,35 @@ export function Header({ collapsed, ...titleProps }: HeaderProps) {
       <div className="flex items-center gap-3 truncate">
         <Logo collapsed={collapsed} />
         <PageTitle {...titleProps} />
+
+        <SavedLink className="ml-auto md:hidden" />
       </div>
 
       <SearchBar />
 
-      <label className="flex place-self-end h-full cursor-pointer items-center gap-3 select-none max-md:hidden pointer-coarse:hidden">
-        play on hover
-        <Switch checked={playOnHover} onCheckedChange={setPlayOnHover} />
-      </label>
+      <div className="flex justify-end items-center gap-3 max-md:hidden">
+        <label className="flex h-full cursor-pointer items-center gap-3 select-none pointer-coarse:hidden">
+          play on hover
+          <Switch checked={playOnHover} onCheckedChange={setPlayOnHover} />
+        </label>
+
+        <SavedLink />
+      </div>
     </header>
+  );
+}
+
+function SavedLink({ className }: { className?: string }) {
+  return (
+    <Link
+      to="/saved"
+      aria-label="Saved for later"
+      title="saved for later"
+      className={cn("btn size-9 shrink-0 justify-center px-0", className)}
+      activeProps={{ className: "btn-inverse" }}
+    >
+      <BookmarkIcon />
+    </Link>
   );
 }
 
@@ -131,7 +152,7 @@ function SearchBar() {
   return (
     <form
       style={{ viewTransitionName: "search" }}
-      className="flex grow gap-3 col-span-2"
+      className="flex grow gap-3 md:col-span-2"
       onSubmit={(e) => {
         e.preventDefault();
         const query = value.trim();

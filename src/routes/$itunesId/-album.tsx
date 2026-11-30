@@ -4,6 +4,7 @@ import { Chip } from "#components/chip";
 import { ContentPane, Layout } from "#components/layout";
 import { PlatformLinks } from "#components/platform-links";
 import { TrackCard, useHoverPlayAction } from "#components/play-button";
+import { SaveButton } from "#components/save-button";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $fantano from "#lib/api/platforms/fantano";
 import { encodeItunesId, getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
@@ -85,6 +86,16 @@ export function AlbumPage({
       }}
       leading={
         <div className="flex flex-col gap-3 lg:mb-32">
+          <SaveButton
+            entry={{
+              id: album.collectionId,
+              kind: "album",
+              title: album.collectionName,
+              subtitle: album.artistName,
+              artwork: album.artworkUrl60,
+            }}
+          />
+
           <ArtistChips
             credit={album.artistName}
             artists={artists}

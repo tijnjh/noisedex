@@ -3,6 +3,7 @@ import { Chip } from "#components/chip";
 import { Detail } from "#components/detail";
 import { ContentPane, Layout } from "#components/layout";
 import { PlatformLinks } from "#components/platform-links";
+import { SaveButton } from "#components/save-button";
 import {
   encodeItunesId,
   getBigItunesArtwork,
@@ -77,6 +78,16 @@ export function TrackPage({ track, artists, playback, accentColor }: TrackData) 
       }}
       leading={
         <div className="flex min-w-0 flex-col gap-3 lg:mb-32">
+          <SaveButton
+            entry={{
+              id: track.trackId,
+              kind: "track",
+              title: track.trackName,
+              subtitle: track.artistName,
+              artwork: track.artworkUrl60,
+            }}
+          />
+
           <ArtistChips credit={track.artistName} artists={artists} />
 
           <PlatformLinks links={trackLinks(track)} />
