@@ -4,7 +4,7 @@ import type { WikipediaSummary } from "#lib/api/platforms/wikipedia";
 import { cn } from "cn";
 import { hapticTrigger } from "ios-haptics";
 import { TextMorph } from "torph/react";
-import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, useId, useLayoutEffect, useRef, useState } from "react";
 
 const sampleArticle: WikipediaSummary = {
   title: "Wikipedia description",
@@ -50,34 +50,19 @@ export function WikipediaDescription({
 
 function Article({ article }: { article: WikipediaSummary }) {
   const [open, setOpen] = useState(false);
-  const textId = useId();
+  const [overflows, setOverflows] = useState(true);
+
   // the ellipsis only comes back once collapsing finishes, so the text doesn't cut off mid animation
   const [clamped, setClamped] = useState(true);
-  const [heights, setHeights] = useState<{ narrow: number; full: number; line: number }>();
-  const narrowRef = useRef<HTMLParagraphElement>(null);
-  const fullRef = useRef<HTMLParagraphElement>(null);
 
-  useEffect(() => {
-    const narrow = narrowRef.current;
-    const full = fullRef.current;
-    if (!narrow || !full) return;
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const textId = useId();
 
-    const observer = new ResizeObserver(() => {
-      const style = getComputedStyle(narrow);
-      const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
-      setHeights({
-        narrow: narrow.clientHeight,
-        full: full.clientHeight,
-        line,
-      });
-    });
+  useLayoutEffect(() => {
+    const text = textRef.current;
 
-    observer.observe(narrow);
-    observer.observe(full);
-    return () => observer.disconnect();
-  }, [article.extract]);
-
-  const overflows = !heights || heights.narrow > heights.line * 4 + 1;
+    if (text) setOverflows(text.scrollHeight > text.clientHeight + 1);
+  }, []);
 
   const toggle = () => {
     if (!open) setClamped(false);
@@ -89,12 +74,11 @@ function Article({ article }: { article: WikipediaSummary }) {
       <div
         data-wikipedia-article
         data-open={open || undefined}
+        data-overflows={overflows || undefined}
         data-has-image={article.image ? "" : undefined}
         style={
           {
             "--ratio": article.image ? article.image.width / article.image.height : 1,
-            "--narrow-height": heights && `${heights.narrow}px`,
-            "--full-height": heights && `${heights.full}px`,
           } as CSSProperties
         }
       >
@@ -118,28 +102,14 @@ function Article({ article }: { article: WikipediaSummary }) {
               setClamped(true);
           }}
         >
-          <p className={cn("whitespace-pre-line", clamped && "line-clamp-4")}>{article.extract}</p>
-        </div>
-
-        {/* invisible copies that measure the text at its collapsed and expanded widths */}
-        <div aria-hidden className="pointer-events-none invisible absolute inset-0 overflow-hidden">
-          <div data-measure="narrow" className="absolute inset-x-0 top-0">
-            <p ref={narrowRef} className="whitespace-pre-line">
-              {article.extract}
-            </p>
-          </div>
-          <p
-            ref={fullRef}
-            data-measure="full"
-            className="absolute inset-x-0 top-0 whitespace-pre-line"
-          >
+          <p ref={textRef} className={cn("whitespace-pre-line", clamped && "line-clamp-4")}>
             {article.extract}
           </p>
         </div>
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 max-md:flex-row-reverse max-md:[&>a]:mr-auto">
-        {(overflows || open) && (
+        {overflows && (
           <button
             ref={hapticTrigger}
             type="button"

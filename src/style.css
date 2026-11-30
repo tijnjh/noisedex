@@ -392,15 +392,17 @@ button,
   }
 
   & > [data-text] {
-    /* until measured the vars are unset, so height falls back to auto with the line clamp */
-    height: min(4lh, var(--narrow-height));
     overflow: hidden;
     box-sizing: content-box;
     transition: var(--transition);
   }
 
-  &[data-has-image] > [data-text],
-  &[data-has-image] [data-measure="narrow"] {
+  /* interpolate-size on :root lets this animate to and from auto */
+  &[data-overflows]:not([data-open]) > [data-text] {
+    height: 4lh;
+  }
+
+  &[data-has-image] > [data-text] {
     padding-left: calc(var(--thumb-width) + var(--gap));
   }
 
@@ -410,10 +412,6 @@ button,
     & > img {
       width: 100%;
       height: var(--banner);
-    }
-
-    & > [data-text] {
-      height: var(--full-height);
     }
 
     &[data-has-image] > [data-text] {
@@ -429,30 +427,19 @@ button,
   }
 }
 
-/* a clipped preview that the full panel grows out of, see wikipedia-description.tsx */
-[data-preview-collapsible]:has(> [data-preview-panel]:not([hidden])) > [data-preview] {
-  visibility: hidden;
-}
-
-[data-preview-panel] {
+[data-collapsible-panel] {
   height: var(--collapsible-panel-height);
-  min-height: var(--preview-height);
-  margin-top: calc(-1 * var(--preview-height));
   overflow: hidden;
   transition: height 200ms var(--ease-out);
 
-  &[hidden] {
-    display: none;
-  }
-
   &[data-starting-style],
   &[data-ending-style] {
-    height: var(--preview-height);
+    height: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-preview-panel] {
+  [data-collapsible-panel] {
     transition: none;
   }
 }
