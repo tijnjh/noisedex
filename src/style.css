@@ -119,6 +119,27 @@ input,
   }
 }
 
+/* one entrance per container for rare pages; stagger children with --i */
+@utility enter {
+  transition:
+    opacity 300ms var(--ease-out),
+    translate 300ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 50ms);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-delay: 0s;
+
+    @starting-style {
+      translate: none;
+    }
+  }
+}
+
 @utility cool-grid {
   @apply grid auto-rows-min grid-cols-responsive content-start items-start gap-grid-gap;
 }
