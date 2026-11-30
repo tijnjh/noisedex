@@ -1,10 +1,10 @@
 import { AsyncContent } from "#components/async-content";
 import { GenreList } from "#components/genre-list";
 import type { WikipediaSummary } from "#lib/api/platforms/wikipedia";
-import { Collapsible } from "@base-ui/react/collapsible";
+import { cn } from "cn";
 import { hapticTrigger } from "ios-haptics";
 import { TextMorph } from "torph/react";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 
 const sampleArticle: WikipediaSummary = {
   title: "Wikipedia description",
@@ -41,48 +41,108 @@ export function WikipediaDescription({
 
 function Article({ article }: { article: WikipediaSummary }) {
   const [open, setOpen] = useState(false);
-  const [overflows, setOverflows] = useState(true);
-  const previewRef = useRef<HTMLParagraphElement>(null);
+  const textId = useId();
+  // the ellipsis only comes back once collapsing finishes, so the text doesn't cut off mid animation
+  const [clamped, setClamped] = useState(true);
+  const [heights, setHeights] = useState<{ narrow: number; full: number; line: number }>();
+  const narrowRef = useRef<HTMLParagraphElement>(null);
+  const fullRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    const preview = previewRef.current;
-    if (!preview) return;
+    const narrow = narrowRef.current;
+    const full = fullRef.current;
+    if (!narrow || !full) return;
 
     const observer = new ResizeObserver(() => {
-      setOverflows(preview.scrollHeight > preview.clientHeight + 1);
+      const style = getComputedStyle(narrow);
+      const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
+      setHeights({
+        narrow: narrow.clientHeight,
+        full: full.clientHeight,
+        line,
+      });
     });
 
-    observer.observe(preview);
+    observer.observe(narrow);
+    observer.observe(full);
     return () => observer.disconnect();
   }, [article.extract]);
 
-  return (
-    <Collapsible.Root
-      open={open}
-      onOpenChange={setOpen}
-      data-wikipedia-description
-      data-preview-collapsible
-    >
-      <p
-        ref={previewRef}
-        aria-hidden={open || undefined}
-        data-preview
-        className="line-clamp-4 whitespace-pre-line"
-      >
-        {article.extract}
-      </p>
+  const overflows = !heights || heights.narrow > heights.line * 4 + 1;
 
-      <Collapsible.Panel data-preview-panel>
-        <p className="whitespace-pre-line">{article.extract}</p>
-      </Collapsible.Panel>
+  const toggle = () => {
+    if (!open) setClamped(false);
+    setOpen(!open);
+  };
+
+  return (
+    <div>
+      <div
+        data-wikipedia-article
+        data-open={open || undefined}
+        data-has-image={article.image ? "" : undefined}
+        style={
+          {
+            "--ratio": article.image ? article.image.width / article.image.height : 1,
+            "--narrow-height": heights && `${heights.narrow}px`,
+            "--full-height": heights && `${heights.full}px`,
+          } as CSSProperties
+        }
+      >
+        {article.image && (
+          <img
+            src={article.image.src}
+            width={article.image.width}
+            height={article.image.height}
+            alt={article.title}
+            loading="lazy"
+            decoding="async"
+            className="rounded-lg"
+          />
+        )}
+
+        <div
+          data-text
+          id={textId}
+          onTransitionEnd={(event) => {
+            if (event.target === event.currentTarget && event.propertyName === "height" && !open)
+              setClamped(true);
+          }}
+        >
+          <p className={cn("whitespace-pre-line", clamped && "line-clamp-4")}>{article.extract}</p>
+        </div>
+
+        {/* invisible copies that measure the text at its collapsed and expanded widths */}
+        <div aria-hidden className="pointer-events-none invisible absolute inset-0 overflow-hidden">
+          <div data-measure="narrow" className="absolute inset-x-0 top-0">
+            <p ref={narrowRef} className="whitespace-pre-line">
+              {article.extract}
+            </p>
+          </div>
+          <p
+            ref={fullRef}
+            data-measure="full"
+            className="absolute inset-x-0 top-0 whitespace-pre-line"
+          >
+            {article.extract}
+          </p>
+        </div>
+      </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 max-md:flex-row-reverse max-md:[&>a]:mr-auto">
         {(overflows || open) && (
-          <Collapsible.Trigger ref={hapticTrigger} className="btn">
+          <button
+            ref={hapticTrigger}
+            type="button"
+            className="btn"
+            aria-expanded={open}
+            aria-controls={textId}
+            onClick={toggle}
+          >
             <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
               {open ? "show less" : "show more"}
             </TextMorph>
-          </Collapsible.Trigger>
+          </button>
         )}
         <a
           href={article.url}
@@ -93,6 +153,6 @@ function Article({ article }: { article: WikipediaSummary }) {
           read more on wikipedia
         </a>
       </div>
-    </Collapsible.Root>
+    </div>
   );
 }

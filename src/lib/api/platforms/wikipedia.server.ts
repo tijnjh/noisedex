@@ -12,6 +12,8 @@ interface SummaryResponse {
   type: string;
   description?: string;
   extract: string;
+  thumbnail?: { source: string; width: number; height: number };
+  originalimage?: { source: string; width: number; height: number };
 }
 
 const noMatch = Symbol("no matching Wikipedia article");
@@ -104,6 +106,22 @@ function hasGenreAlias(summary: SummaryResponse, name: string) {
   );
 }
 
+const largeWidth = 960;
+
+function largeImage(
+  thumbnail: string,
+  original: { source: string; width: number; height: number },
+) {
+  const { width, height } = original;
+  if (width <= largeWidth || !/\/\d+px-/.test(thumbnail))
+    return { src: original.source, width, height };
+  return {
+    src: thumbnail.replace(/\/\d+px-/, `/${largeWidth}px-`),
+    width: largeWidth,
+    height: Math.round((height * largeWidth) / width),
+  };
+}
+
 async function lookup(subject: Subject) {
   const signal = AbortSignal.timeout(45_000);
   const getCandidate = async (title: string) => {
@@ -143,8 +161,10 @@ async function lookup(subject: Subject) {
     return Promise.any(candidates.map(({ title }) => getCandidate(title)));
   });
 
+  // search ranking can bury the main article under songs and discographies (e.g. Kendrick Lamar),
+  // so artists and genres also try their exact title, matchesSubject weeds out non-music pages
   const attempts =
-    subject.kind === "genre" ? [getCandidate(subject.name), searchMatches] : [searchMatches];
+    subject.kind === "album" ? [searchMatches] : [getCandidate(subject.name), searchMatches];
 
   let summary: SummaryResponse;
 
@@ -168,9 +188,16 @@ async function lookup(subject: Subject) {
       throw new AggregateError([error, fallbackError]);
     }
   }
+  // only artists, album pages already show their artwork and genre images are rarely useful
+  const image =
+    subject.kind === "artist" && summary.thumbnail && summary.originalimage
+      ? largeImage(summary.thumbnail.source, summary.originalimage)
+      : undefined;
+
   return {
     title: summary.title,
     extract: summary.extract,
+    image,
     url: `https://en.wikipedia.org/wiki/${encodeURIComponent(summary.title.replaceAll(" ", "_"))}`,
   };
 }

@@ -157,6 +157,35 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+:root {
+  --scrollbar-thumb: color-mix(in srgb, var(--surface-text) 25%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--surface-text) 45%, transparent);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background: var(--scrollbar-thumb) padding-box;
+
+    &:hover {
+      background-color: var(--scrollbar-thumb-hover);
+    }
+  }
+}
+
 @property --body-background {
   syntax: "<color>";
   inherits: false;
@@ -323,8 +352,78 @@ button,
   }
 }
 
-[data-wikipedia-description] {
-  --preview-height: 4lh;
+/* collapsed, the image sits beside a 4 line preview, expanded it becomes a banner above the full text */
+[data-wikipedia-article] {
+  --thumb: 8rem;
+  --banner: 10rem;
+  --gap: 0.75rem;
+  --thumb-width: min(var(--thumb), var(--thumb) * var(--ratio));
+  --thumb-height: min(var(--thumb), var(--thumb) / var(--ratio));
+  --duration: 300ms;
+  --transition:
+    width var(--duration) var(--ease-out), height var(--duration) var(--ease-out),
+    padding var(--duration) var(--ease-out), min-height var(--duration) var(--ease-out);
+
+  @media (width >= 48rem) {
+    --thumb: 12rem;
+    --banner: 12rem;
+    --gap: 1rem;
+  }
+
+  position: relative;
+  transition: var(--transition);
+
+  &[data-has-image] {
+    min-height: var(--thumb-height);
+  }
+
+  & > img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--thumb-width);
+    height: var(--thumb-height);
+    object-fit: cover;
+    object-position: 50% 25%;
+    transition: var(--transition);
+  }
+
+  & > [data-text] {
+    /* until measured the vars are unset, so height falls back to auto with the line clamp */
+    height: min(4lh, var(--narrow-height));
+    overflow: hidden;
+    box-sizing: content-box;
+    transition: var(--transition);
+  }
+
+  &[data-has-image] > [data-text],
+  &[data-has-image] [data-measure="narrow"] {
+    padding-left: calc(var(--thumb-width) + var(--gap));
+  }
+
+  &[data-open] {
+    min-height: 0;
+
+    & > img {
+      width: 100%;
+      height: var(--banner);
+    }
+
+    & > [data-text] {
+      height: var(--full-height);
+    }
+
+    &[data-has-image] > [data-text] {
+      padding-left: 0;
+      padding-top: calc(var(--banner) + var(--gap));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-wikipedia-article] {
+    --duration: 0ms;
+  }
 }
 
 /* a clipped preview that the full panel grows out of, see wikipedia-description.tsx */
