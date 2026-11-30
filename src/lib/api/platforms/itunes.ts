@@ -1,7 +1,8 @@
+import { upstreamFailureHeader } from "#lib/constants";
 import * as catalog from "./itunes-catalog";
 import * as server from "./itunes.server";
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { getRequestHeader, setResponseHeader } from "@tanstack/react-start/server";
 import { isbot } from "isbot";
 
 // crawlers get server rendered (and cached) pages, people fetch from itunes in their own browser
@@ -22,9 +23,20 @@ const source = createIsomorphicFn()
   .server(() => ({ api: server, country: storeCountry(getRequestHeader("accept-language")) }))
   .client(() => ({ api: catalog, country: storeCountry(navigator.language) }));
 
-export const getMusic = (id: number) => {
+// itunes failing isn't our error, so server.ts turns the page into a 503 crawlers retry later
+const flagUpstreamFailure = createIsomorphicFn()
+  .server(() => setResponseHeader(upstreamFailureHeader, "1"))
+  .client(() => {});
+
+export const getMusic = async (id: number) => {
   const { api, country } = source();
-  return api.getMusic(id, country);
+
+  try {
+    return await api.getMusic(id, country);
+  } catch (error) {
+    flagUpstreamFailure();
+    throw error;
+  }
 };
 
 export const getArtistName = (id: number) => {
