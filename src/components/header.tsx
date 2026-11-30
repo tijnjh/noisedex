@@ -50,8 +50,10 @@ function SavedLink({ className }: { className?: string }) {
       to="/saved"
       aria-label="Saved for later"
       title="saved for later"
-      className={cn("btn size-9 shrink-0 justify-center px-0", className)}
+      // swap btn for btn-inverse; with both applied .btn's background wins and hides the icon
+      className={cn("size-9 shrink-0 justify-center px-0", className)}
       activeProps={{ className: "btn-inverse" }}
+      inactiveProps={{ className: "btn" }}
     >
       <BookmarkIcon />
     </Link>
