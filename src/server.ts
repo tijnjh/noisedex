@@ -1,3 +1,4 @@
+import { throttleCrawler } from "#lib/crawler-throttle.server";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 
 export default createServerEntry({
@@ -13,6 +14,12 @@ export default createServerEntry({
           "Cache-Control": "no-store",
         },
       });
+    }
+
+    // robots.txt and sitemaps are cheap, and crawlers need them to learn the crawl delay
+    if (!/^\/(robots\.txt|sitemap)/.test(url.pathname)) {
+      const throttled = throttleCrawler(request);
+      if (throttled) return throttled;
     }
 
     return handler.fetch(request, options);
