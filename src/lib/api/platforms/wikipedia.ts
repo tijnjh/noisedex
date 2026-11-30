@@ -6,6 +6,7 @@ export interface WikipediaSummary {
   title: string;
   extract: string;
   url: string;
+  image?: { src: string; width: number; height: number };
 }
 
 export const getArtistByName = createServerFn()

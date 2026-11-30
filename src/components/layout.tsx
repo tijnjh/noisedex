@@ -80,7 +80,7 @@ export function Layout({
           <div
             data-scroll-restoration-id={scrollRegions.sidebar}
             onScroll={handleScroll}
-            className="flex w-full flex-col gap-3 lg:min-h-0 lg:w-115 lg:overflow-y-auto xl:w-172"
+            className="flex w-full flex-col gap-6 pb-6 lg:min-h-0 lg:w-115 lg:overflow-y-auto xl:w-172"
           >
             {artwork && (
               <img
@@ -93,7 +93,7 @@ export function Layout({
               />
             )}
 
-            <m.div animate={{ opacity: atTop ? 1 : 0 }} className="my-6 flex items-start">
+            <m.div animate={{ opacity: atTop ? 1 : 0 }} className="mt-6 mb-3 flex items-start">
               <AnimatePresence initial={false}>
                 {(resolvedPlayback.pending || resolvedPlayback.value) && (
                   <m.div
