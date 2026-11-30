@@ -4,6 +4,7 @@ import { GenreList } from "#components/genre-list";
 import { ContentPane, Layout } from "#components/layout";
 import { MusicChip } from "#components/music-chip";
 import { PlatformLinks } from "#components/platform-links";
+import { SaveButton } from "#components/save-button";
 import { Section } from "#components/section";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
@@ -82,6 +83,8 @@ export function ArtistPage({
       playback={playback}
       leading={
         <>
+          <SaveButton entry={{ id: artist.artistId, kind: "artist", title: artist.artistName }} />
+
           <PlatformLinks links={artistLinks(artist.artistName, artist.artistId)} />
 
           <WikipediaDescription {...wikipedia} />
