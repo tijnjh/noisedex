@@ -8,6 +8,9 @@
   --spacing-grid-min: 12rem;
 
   --font-sans: "Allo", system-ui, sans-serif;
+
+  /* replaces tailwind's weaker built-in ease-out */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @utility grid-metrics {
@@ -55,7 +58,16 @@ dd {
 }
 
 @utility btn {
-  @apply surface cursor-pointer flex h-control items-center gap-2 px-3 active:opacity-50;
+  @apply surface cursor-pointer flex h-control items-center gap-2 px-3;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out);
+
+  &:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.97);
+  }
+
   @media (hover: hover) {
     &:hover:not(:disabled):not([aria-disabled="true"]) {
       @apply border-(--page-accent);
@@ -90,10 +102,18 @@ input,
   }
 }
 
+/* gentler, not zero: keep the color fades, swap the scale for a light opacity cue */
 @media (prefers-reduced-motion: reduce) {
   .btn,
   .btn-inverse {
-    transition: none;
+    transition:
+      background-color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out);
+
+    &:active:not(:disabled):not([aria-disabled="true"]) {
+      transform: none;
+      opacity: 0.8;
+    }
   }
 }
 
