@@ -95,8 +95,9 @@ function SavedChip({ entry, onRemove }: { entry: SavedEntry; onRemove: () => voi
 function EmptyState() {
   return (
     <div role="status" className="flex flex-col items-start gap-3 opacity-75">
-      <p className="flex enter items-center gap-2 [--i:0]">
-        nothing saved yet. use <BookmarkIcon /> save for later on an artist, album or track.
+      <p className="enter [--i:0]">
+        nothing saved yet. use <BookmarkIcon className="inline align-text-bottom" /> save for later
+        on an artist, album or track.
       </p>
 
       <div className="enter [--i:1]">
