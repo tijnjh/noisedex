@@ -22,7 +22,7 @@ export function Header({ collapsed, ...titleProps }: HeaderProps) {
   const [playOnHover, setPlayOnHover] = useAtom(playOnHoverAtom);
 
   return (
-    <header className="p-3 gap-3 grid md:grid-cols-4 max-md:order-last grid-cols-1">
+    <header className="grid grid-cols-1 gap-3 p-3 max-md:order-last md:grid-cols-4">
       <div className="flex items-center gap-3 truncate">
         <Logo collapsed={collapsed} />
         <PageTitle {...titleProps} />
@@ -32,7 +32,7 @@ export function Header({ collapsed, ...titleProps }: HeaderProps) {
 
       <SearchBar />
 
-      <div className="flex justify-end items-center gap-3 max-md:hidden">
+      <div className="flex items-center justify-end gap-3 max-md:hidden">
         <label className="flex h-full cursor-pointer items-center gap-3 select-none pointer-coarse:hidden">
           play on hover
           <Switch checked={playOnHover} onCheckedChange={setPlayOnHover} />
@@ -173,7 +173,7 @@ function SearchBar() {
             ? "Filter genres; press Enter to search artists, albums, and tracks"
             : "Search artists, albums, and tracks"
         }
-        className="h-9 min-w-0 grow px-3 surface"
+        className="h-9 min-w-0 grow surface px-3"
         name="q"
         enterKeyHint="search"
         autoCapitalize="none"

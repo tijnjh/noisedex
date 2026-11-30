@@ -114,7 +114,7 @@ export function AlbumPage({
         <ContentPane label="Track list" className="overflow-x-clip pb-32 lg:h-full">
           <h2 className="section-divider">tracks</h2>
 
-          <div className="w-full flex flex-col gap-3">
+          <div className="flex w-full flex-col gap-3">
             {tracks.map((track) => (
               <Track key={track.trackId} track={track} />
             ))}
