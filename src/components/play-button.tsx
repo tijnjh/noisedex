@@ -4,13 +4,15 @@ import { cn } from "cn";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode } from "react";
 import { Skeleton } from "skullet/react";
+import { TextMorph } from "torph/react";
 
 export function PlayButton({
   track,
   color,
+  label,
   className = "btn",
   ...props
-}: ComponentProps<"button"> & { track: PlaybackTrack; color?: string }) {
+}: ComponentProps<"button"> & { track: PlaybackTrack; color?: string; label?: string }) {
   const [nowPlaying, setNowPlaying] = useAtom(nowPlayingAtom);
   const isThisTrackPlaying = Boolean(track.url) && nowPlaying?.url === track.url;
 
@@ -20,12 +22,17 @@ export function PlayButton({
       aria-label={isThisTrackPlaying ? "Stop playback" : "Play track"}
       aria-pressed={isThisTrackPlaying}
       {...props}
-      className={cn(className, "size-9 shrink-0 justify-center")}
+      className={cn(className, "shrink-0 justify-center", !label && "size-9")}
       style={{ backgroundColor: color }}
       disabled={!track.url}
       onClick={() => setNowPlaying(isThisTrackPlaying ? undefined : track)}
     >
       {isThisTrackPlaying ? "■" : "▶"}
+      {label && (
+        <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
+          {isThisTrackPlaying ? "stop" : label}
+        </TextMorph>
+      )}
     </button>
   );
 }

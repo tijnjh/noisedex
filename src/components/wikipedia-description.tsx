@@ -16,14 +16,23 @@ const sampleArticle: WikipediaSummary = {
 export function WikipediaDescription({
   summary,
   genres,
+  hideImage = false,
 }: {
   summary: Promise<WikipediaSummary | null>;
   genres?: Promise<string[]>;
+  hideImage?: boolean;
 }) {
   return (
     <>
       <AsyncContent promise={summary} sample={sampleArticle} label="Loading Wikipedia description">
-        {(article) => article && <Article key={article.url} article={article} />}
+        {(article) =>
+          article && (
+            <Article
+              key={article.url}
+              article={hideImage ? { ...article, image: undefined } : article}
+            />
+          )
+        }
       </AsyncContent>
 
       {genres && (

@@ -7,15 +7,20 @@ export function ArtistChip({
   name,
   artistId,
   vt,
+  releases,
 }: CreditedArtist & {
   vt?: string;
+  releases?: number;
 }) {
+  const note = releases && releases > 1 ? `×${releases}` : undefined;
+
   if (artistId) {
     return (
       <Chip
         to="/$itunesId"
         params={{ itunesId: encodeItunesId(artistId) }}
         vt={vt ? { title: vt } : undefined}
+        note={note}
       >
         {name}
       </Chip>
@@ -23,7 +28,7 @@ export function ArtistChip({
   }
 
   return (
-    <Chip to="/search" search={{ q: name, lucky: true }}>
+    <Chip to="/search" search={{ q: name, lucky: true }} note={note}>
       {name}
     </Chip>
   );
@@ -43,7 +48,7 @@ export function ArtistChips({
   return (
     <AsyncContent promise={artists} sample={sample} label="Loading artists">
       {(artists) => (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap gap-3">
           {artists.map((artist, i) => (
             <ArtistChip key={artist.name} {...artist} vt={i === 0 ? vt : undefined} />
           ))}

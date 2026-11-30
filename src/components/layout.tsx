@@ -21,6 +21,7 @@ export function Layout({
   accentColor,
   children,
   artwork,
+  portrait,
   playback,
   leading,
   trailing,
@@ -34,6 +35,8 @@ export function Layout({
   children?: ReactNode;
   // or without children, a sidebar (artwork, title, `leading`) next to a `trailing` content pane
   artwork?: { src: string; alt: string; vt?: string };
+  // a smaller image above the title, for pages without square artwork
+  portrait?: ReactNode;
   playback?: TitlePlayback | Promise<TitlePlayback | undefined>;
   leading?: ReactNode;
   trailing?: ReactNode;
@@ -43,7 +46,7 @@ export function Layout({
 
   // once the big title scrolls out of view, it moves into the header
   const [atTop, setAtTop] = useState(true);
-  const titleHeight = artwork ? 360 : 60;
+  const titleHeight = artwork ? 360 : portrait ? 210 : 60;
 
   function handleScroll(e: UIEvent) {
     setAtTop(e.currentTarget.scrollTop < titleHeight);
@@ -80,7 +83,7 @@ export function Layout({
           <div
             data-scroll-restoration-id={scrollRegions.sidebar}
             onScroll={handleScroll}
-            className="flex w-full flex-col gap-6 pb-6 lg:min-h-0 lg:w-115 lg:overflow-y-auto xl:w-172"
+            className="flex w-full flex-col gap-6 pb-6 lg:min-h-0 lg:w-115 lg:scrollbar-gutter-stable lg:overflow-y-auto lg:pr-3 xl:w-172"
           >
             {artwork && (
               <img
@@ -92,6 +95,9 @@ export function Layout({
                 height={600}
               />
             )}
+
+            {/* hidden until an image arrives; -mb-6 keeps the usual space above the title */}
+            {portrait && <div className="mt-6 -mb-6 hidden has-[img]:block">{portrait}</div>}
 
             <m.div animate={{ opacity: atTop ? 1 : 0 }} className="mt-6 mb-3 flex items-start">
               <AnimatePresence initial={false}>
@@ -146,7 +152,10 @@ export function ContentPane({
     <section
       aria-label={label}
       data-scroll-restoration-id={scrollRegions.content}
-      className={cn("flex min-w-0 flex-col gap-3 lg:overflow-y-auto", className)}
+      className={cn(
+        "flex min-w-0 flex-col gap-3 lg:scrollbar-gutter-stable lg:overflow-y-auto lg:pr-3",
+        className,
+      )}
     >
       {children}
     </section>
