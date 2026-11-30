@@ -6,6 +6,9 @@ import { siteName } from "#lib/constants";
 import { useSavedEntries, type SavedEntry } from "#lib/saved";
 import { scrollRegions } from "#lib/scroll-regions";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AnimatePresence, useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
+import { useState } from "react";
 
 export const Route = createFileRoute("/saved")({
   ssr: false,
@@ -20,6 +23,10 @@ export const Route = createFileRoute("/saved")({
 
 function RouteComponent() {
   const { entries, remove } = useSavedEntries();
+  const reduceMotion = useReducedMotion();
+
+  // the empty state waits until the last chip has finished leaving
+  const [removing, setRemoving] = useState(false);
 
   return (
     <Layout>
@@ -29,15 +36,32 @@ function RouteComponent() {
       >
         <h1 className="section-divider">saved for later</h1>
 
-        {entries.length ? (
+        {(entries.length > 0 || removing) && (
           <div className="cool-grid">
-            {entries.map((entry) => (
-              <SavedChip key={entry.id} entry={entry} onRemove={() => remove(entry.id)} />
-            ))}
+            <AnimatePresence initial={false} onExitComplete={() => setRemoving(false)}>
+              {entries.map((entry) => (
+                <m.div
+                  key={entry.id}
+                  exit={{
+                    opacity: 0,
+                    scale: reduceMotion ? 1 : 0.97,
+                    transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] },
+                  }}
+                >
+                  <SavedChip
+                    entry={entry}
+                    onRemove={() => {
+                      setRemoving(true);
+                      remove(entry.id);
+                    }}
+                  />
+                </m.div>
+              ))}
+            </AnimatePresence>
           </div>
-        ) : (
-          <EmptyState />
         )}
+
+        {!entries.length && !removing && <EmptyState />}
       </div>
     </Layout>
   );
