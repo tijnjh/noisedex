@@ -1,6 +1,6 @@
 import { cached, day } from "../../cache.server";
 import { trimItunesCollectionPostfix } from "./itunes-data";
-import * as cheerio from "cheerio";
+import wtf from "wtf_wikipedia";
 
 type Subject =
   | { kind: "artist"; name: string }
@@ -40,11 +40,10 @@ function albumTitle(name: string) {
     .trim();
 }
 
+const userAgent = "Noisedex/1.0 (https://noisedex.com)";
+
 async function request<T>(url: URL, signal: AbortSignal): Promise<T> {
-  const response = await fetch(url, {
-    signal,
-    headers: { "User-Agent": "Noisedex/1.0 (https://noisedex.com)" },
-  });
+  const response = await fetch(url, { signal, headers: { "User-Agent": userAgent } });
   if (response.status === 404) throw noMatch;
   if (!response.ok) throw new Error(`Wikipedia: ${response.status}`);
   return response.json();
@@ -221,45 +220,19 @@ export function getSummary(subject: Subject) {
   );
 }
 
-function extractGenres(html: string) {
-  const $ = cheerio.load(html);
-  const genres = new Map<string, string>();
-
-  for (const row of $("table.infobox tr")) {
-    const $row = $(row);
-    if (!/^genres?$/i.test($row.find("th").text().trim())) continue;
-
-    const cell = $row.find("td");
-    cell.find("sup, style, script, .reference, .noprint").remove();
-    cell.find("br").replaceWith("\n");
-
-    const items = Array.from(cell.find("li"));
-    const texts = items.length ? items.map((item) => $(item).text()) : [cell.text()];
-
-    for (const text of texts) {
-      for (const part of text.split(/[\n,;•·]+/)) {
-        const name = part.replace(/\s+/g, " ").trim();
-        if (name && !genres.has(name.toLowerCase())) genres.set(name.toLowerCase(), name);
-      }
-    }
-  }
-  return [...genres.values()];
-}
-
+// big artists nest their music infobox inside a person one, so check every infobox
 export const getGenres = cached(async (title: string) => {
-  const url = new URL("https://en.wikipedia.org/w/api.php");
+  const article = await wtf.fetch(title, { lang: "en", "Api-User-Agent": userAgent });
 
-  url.search = new URLSearchParams({
-    action: "parse",
-    page: title,
-    prop: "text",
-    section: "0",
-    redirects: "1",
-    format: "json",
-    formatversion: "2",
-  }).toString();
+  const field = article
+    ?.infoboxes()
+    .map((infobox) => infobox.get("genre") as { text(): string } | undefined)
+    .find((genre) => genre?.text());
 
-  const result = await request<{ parse: { text: string } }>(url, AbortSignal.timeout(10_000));
+  const names = (field?.text() ?? "")
+    .split(/[\n,;•·]+/)
+    .map((name) => name.replace(/^\*\s*/, "").trim())
+    .filter(Boolean);
 
-  return extractGenres(result.parse.text);
+  return [...new Map(names.map((name) => [name.toLowerCase(), name])).values()];
 }, day);

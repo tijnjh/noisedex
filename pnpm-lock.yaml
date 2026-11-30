@@ -241,6 +241,9 @@ importers:
       valibot:
         specifier: ^1.5.0
         version: 1.5.0(typescript@6.0.3)
+      wtf_wikipedia:
+        specifier: ^10.4.2
+        version: 10.4.2
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.3.5
@@ -2547,6 +2550,9 @@ packages:
   isomorphic-fetch@3.0.0:
     resolution: {integrity: sha512-qvUtwJ3j6qwsF3jLxkZ72qCgjMysPzDfeV240JHiGZsANBYd+EEuu35v7dfrJ9Up0Ak07D7GGSkGhCHTqg/5wA==}
 
+  isomorphic-unfetch@3.1.0:
+    resolution: {integrity: sha512-geDJjpoZ8N0kWexiwkX8F9NkTsXhetLPVbZFQ+JTW239QNOwvB0gniuR1Wc6f0AMTn7/mFGyXvHTifrCp/GH8Q==}
+
   itunes-store-api@2.1.0:
     resolution: {integrity: sha512-d3weC2lLdtmmlK+Ya9hULXeT0bOFuBuylamtjOWZKUBr84nQfFOv9QequIy+vNz9Zmy4MAvMWg2c49oyuhKfOg==}
     engines: {node: ^14.13.1 || >=16.0.0}
@@ -3393,6 +3399,9 @@ packages:
   unenv@2.0.0-rc.24:
     resolution: {integrity: sha512-i7qRCmY42zmCwnYlh9H2SvLEypEFGye5iRmEMKjcGi7zk9UquigRjFtTLz0TYqr0ZGLZhaMHl/foy1bZR+Cwlw==}
 
+  unfetch@4.2.0:
+    resolution: {integrity: sha512-F9p7yYCn6cIW9El1zi0HI6vqpeIvBsr3dSuRO6Xuppb1u5rXpCPmMvLSyECLhybr9isec8Ohl0hPekMVrEinDA==}
+
   unicorn-magic@0.4.1:
     resolution: {integrity: sha512-lzlXPoVB0Uy/FvTaUgX39RbixYiSKoc3JSoSf01+0c2B6FR3qdYIPN7Qjo/AV7n6sqLCk0509cT3LRj1oSZ1+A==}
     engines: {node: '>=20'}
@@ -3671,6 +3680,11 @@ packages:
   wsl-utils@1.0.1:
     resolution: {integrity: sha512-c16PKLIRxBYpR3jSWsdS7SFp0COm5SOQdiFjY818dYFHJbMGuLBszpF07LBWmOS1uzrHa9VGdynsEgoeKy0oOQ==}
     engines: {node: '>=20'}
+
+  wtf_wikipedia@10.4.2:
+    resolution: {integrity: sha512-rM56k0bSYNUbq0X9C3lsgkK96qgOUTix7NXwiga+dzGHdOH/+U/Mxe+P4lIYSCWf2lfdLOJ+5S7ZmcmntrEC3A==}
+    engines: {node: '>=12.0.0'}
+    hasBin: true
 
   xmlbuilder2@4.0.3:
     resolution: {integrity: sha512-bx8Q1STctnNaaDymWnkfQLKofs0mGNN7rLLapJlGuV3VlvegD7Ls4ggMjE3aUSWItCCzU0PEv45lI87iSigiCA==}
@@ -5702,6 +5716,13 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
+  isomorphic-unfetch@3.1.0:
+    dependencies:
+      node-fetch: 2.7.0
+      unfetch: 4.2.0
+    transitivePeerDependencies:
+      - encoding
+
   itunes-store-api@2.1.0(patch_hash=cf53f5161efff7187ef8aec88bcfcbd059ff16464fdafb4ce2a926ca26d363e4): {}
 
   jiti@2.7.0: {}
@@ -6595,6 +6616,8 @@ snapshots:
     dependencies:
       pathe: 2.0.3
 
+  unfetch@4.2.0: {}
+
   unicorn-magic@0.4.1: {}
 
   unimport@7.0.3(@voidzero-dev/vite-plus-core@1.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(typescript@6.0.3))(acorn@8.19.0)(esbuild@0.28.2)(rollup@4.68.8):
@@ -6823,6 +6846,12 @@ snapshots:
     dependencies:
       is-wsl: 3.1.1
       powershell-utils: 0.2.1
+
+  wtf_wikipedia@10.4.2:
+    dependencies:
+      isomorphic-unfetch: 3.1.0
+    transitivePeerDependencies:
+      - encoding
 
   xmlbuilder2@4.0.3:
     dependencies:
