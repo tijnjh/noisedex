@@ -19,23 +19,26 @@ export interface GenreLink {
 }
 
 export interface Artist {
-  id: string;
+  spotifyId: string;
+  // null when unmatched or not looked up yet
+  itunesId: number | null;
   artistName: string;
   style: Style;
   preview: Preview;
 }
 
 export interface ArtistMeta extends Artist {
-  genres: string[];
+  genres: Genre[];
 }
 
 interface Style {
   color: string;
 }
 
+// empty or null when there's no sample
 interface Preview {
-  url: string;
-  title: string;
+  url: string | null;
+  title: string | null;
 }
 
 // wikipedia names for genres everynoise calls something else

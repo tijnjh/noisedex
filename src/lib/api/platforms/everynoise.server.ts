@@ -5,7 +5,7 @@ import uFuzzy from "@leeoniya/ufuzzy";
 import { isResponseError, up } from "up-fetch";
 
 // pinned so jsdelivr caches it, and so the data only changes when we deploy
-const everynoiseDataCommit = "1b1adbca29e767a44fd80dd20cfdcb1a40b39aaa";
+const everynoiseDataCommit = "122108cbe1bad9ddb6db5f264061d423596c8937";
 
 const everynoiseFetch = up(fetch, () => ({
   timeout: 4000,

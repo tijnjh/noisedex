@@ -1,5 +1,6 @@
 import { AsyncContent } from "#components/async-content";
 import { ArtistChip } from "#components/artist-chips";
+import { GenreChip } from "#components/genre-chip";
 import { GenreList } from "#components/genre-list";
 import { ContentPane, Layout } from "#components/layout";
 import { MusicChip } from "#components/music-chip";
@@ -8,6 +9,7 @@ import { SaveButton } from "#components/save-button";
 import { Section } from "#components/section";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
+import type { Genre } from "#lib/api/platforms/everynoise-data";
 import {
   encodeItunesId,
   matchesReleaseFilter,
@@ -29,6 +31,12 @@ const musicRoute = getRouteApi("/$itunesId/");
 const releaseFilterLabels = { All: "all", LPs: "LPs", EPs: "EPs", Singles: "singles" } as const;
 
 type ArtistData = ReturnType<typeof loadArtist>;
+
+const sampleGenres: Genre[] = ["alternative rock", "indie rock"].map((genreName) => ({
+  genreName,
+  style: { color: "#808080" },
+  preview: { url: null, title: null },
+}));
 
 // unawaited promises stream in after the page
 export function loadArtist({
@@ -89,14 +97,22 @@ export function ArtistPage({
 
           <WikipediaDescription {...wikipedia} />
 
-          <AsyncContent<{ genres: string[] } | undefined>
+          <AsyncContent<{ genres: Genre[] } | undefined>
             promise={everynoiseArtist}
-            sample={{ genres: ["alternative rock", "indie rock"] }}
+            sample={{ genres: sampleGenres }}
             label="Loading artist genres"
           >
-            {(result) => (
-              <GenreList title="genres this artist is in" names={result?.genres ?? []} />
-            )}
+            {(result) =>
+              !!result?.genres.length && (
+                <Section title="genres this artist is in">
+                  <div className="cool-grid">
+                    {result.genres.map((genre) => (
+                      <GenreChip key={genre.genreName} genre={genre} />
+                    ))}
+                  </div>
+                </Section>
+              )
+            }
           </AsyncContent>
 
           {artist.primaryGenreName && (
