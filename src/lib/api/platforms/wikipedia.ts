@@ -25,9 +25,15 @@ export const getGenresByTitle = createServerFn()
   .handler(({ data }) => getGenres(data));
 
 export function enrichWithGenres(pending: Promise<WikipediaSummary | null>) {
-  const summary = pending.catch(() => null);
+  const summary = pending.catch((error) => {
+    console.error("Wikipedia lookup failed", error);
+    return null;
+  });
   const genres = summary
     .then((article) => (article ? getGenresByTitle({ data: article.title }) : []))
-    .catch(() => []);
+    .catch((error) => {
+      console.error("Wikipedia genres failed", error);
+      return [];
+    });
   return { summary, genres };
 }
