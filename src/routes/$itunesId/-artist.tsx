@@ -23,6 +23,7 @@ import { artistLinks } from "#lib/platform-links";
 import { previewPlayback } from "#lib/playback";
 import { buildReleaseTimeline } from "#lib/release-timeline";
 import { getRouteApi } from "@tanstack/react-router";
+import { hapticTrigger } from "ios-haptics";
 import type { ResultAlbum, ResultMusicArtist, ResultMusicTrack } from "itunes-store-api";
 import { Fragment } from "react";
 
@@ -171,6 +172,7 @@ function Discography({ releases }: { releases: ResultAlbum[] }) {
         {releaseFilters.map((type) => (
           <button
             key={type}
+            ref={hapticTrigger}
             type="button"
             aria-pressed={filter === type}
             onClick={() =>
