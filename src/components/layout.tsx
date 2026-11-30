@@ -34,7 +34,7 @@ export function Layout({
 
   // once the big title scrolls out of view, it moves into the header
   const [atTop, setAtTop] = useState(true);
-  const titleHeight = artwork ? 360 : portrait ? 210 : 60;
+  const titleHeight = artwork ? 432 : portrait ? 210 : 60;
 
   function handleScroll(e: UIEvent) {
     setAtTop(e.currentTarget.scrollTop < titleHeight);
@@ -75,7 +75,7 @@ export function Layout({
                 style={{ viewTransitionName: artwork.vt }}
                 src={artwork.src}
                 alt={artwork.alt}
-                className="mx-auto mt-6 aspect-square w-full max-w-72 lg:ml-0"
+                className="mx-auto mt-6 aspect-square w-full max-w-90 shadow-[0_24px_48px_-24px_color-mix(in_oklab,var(--page-accent,black)_70%,black)] lg:ml-0"
                 width={600}
                 height={600}
               />
