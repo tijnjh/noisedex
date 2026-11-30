@@ -1,7 +1,6 @@
 import { ArtistChips } from "#components/artist-chips";
 import { AsyncContent } from "#components/async-content";
 import { Chip } from "#components/chip";
-import { Detail } from "#components/detail";
 import { ContentPane, Layout } from "#components/layout";
 import { PlatformLinks } from "#components/platform-links";
 import { PlayAction } from "#components/play-action";
@@ -115,43 +114,52 @@ export function TrackPage({ track, artists, playback, albumTracks, accentColor }
         <ContentPane label="Track details" className="pb-32">
           <h2 className="section-divider">track details</h2>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)]">
-            <Detail label="released">
-              {new Date(track.releaseDate).toLocaleDateString("en", { dateStyle: "long" })}
-            </Detail>
+            <dt>released</dt>
+            <dd>{new Date(track.releaseDate).toLocaleDateString("en", { dateStyle: "long" })}</dd>
+
             {Number.isFinite(track.trackTimeMillis) && (
-              <Detail label="duration">{formatMillis(track.trackTimeMillis)}</Detail>
+              <>
+                <dt>duration</dt>
+                <dd>{formatMillis(track.trackTimeMillis)}</dd>
+              </>
             )}
-            <Detail
-              label={
-                <button
-                  {...genrePopover}
-                  type="button"
-                  // touch has no hover, so a tap opens it too
-                  onClick={(event) => genrePopover.onMouseEnter(event, true)}
-                  className="cursor-help underline decoration-dotted underline-offset-4"
-                >
-                  genre
-                </button>
-              }
-              className="wrap-anywhere capitalize"
-            >
-              {track.primaryGenreName}
-            </Detail>
+
+            <dt>
+              <span
+                {...genrePopover}
+                className="cursor-help underline decoration-dotted underline-offset-4"
+              >
+                genre
+              </span>
+            </dt>
+            <dd className="wrap-anywhere capitalize">{track.primaryGenreName}</dd>
+
             {!isSingle && (
-              <Detail label="track">
-                {track.trackNumber} of {track.trackCount}
-              </Detail>
+              <>
+                <dt>track</dt>
+                <dd>
+                  {track.trackNumber} of {track.trackCount}
+                </dd>
+              </>
             )}
+
             {track.discCount > 1 && (
-              <Detail label="disc">
-                {track.discNumber} of {track.discCount}
-              </Detail>
+              <>
+                <dt>disc</dt>
+                <dd>
+                  {track.discNumber} of {track.discCount}
+                </dd>
+              </>
             )}
+
             {track.trackExplicitness === "explicit" && (
-              <Detail label="content" className="flex items-center justify-end gap-2">
-                <ExplicitBadge />
-                explicit
-              </Detail>
+              <>
+                <dt>content</dt>
+                <dd className="flex items-center justify-end gap-2">
+                  <ExplicitBadge />
+                  explicit
+                </dd>
+              </>
             )}
           </dl>
 
@@ -208,12 +216,11 @@ function NearbyTracks({
 
   const start = Math.max(0, Math.min(index - 2, tracks.length - 5));
   const nearby = tracks.slice(start, start + 5);
-  const before = start;
   const after = tracks.length - start - nearby.length;
 
   return (
     <div className="flex flex-col gap-3">
-      {before > 0 && <HiddenTracks albumId={current.collectionId} count={before} label="earlier" />}
+      {start > 0 && <HiddenTracks albumId={current.collectionId} count={start} label="earlier" />}
       {nearby.map((track) => (
         <TrackRow key={track.trackId} track={track} current={track.trackId === current.trackId} />
       ))}

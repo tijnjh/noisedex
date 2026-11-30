@@ -1,18 +1,9 @@
 import { Header } from "#components/header";
 import { useResolved } from "#hooks/use-resolved";
-import type { PlaybackTrack } from "#lib/playback";
 import { scrollRegions } from "#lib/scroll-regions";
 import { cn } from "cn";
-import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useState, type CSSProperties, type ReactNode, type UIEvent } from "react";
-import { Skeleton } from "skullet/react";
-import { NamedPlayButton } from "./play-button";
-
-interface TitlePlayback {
-  track: PlaybackTrack;
-  note?: string;
-}
 
 export function Layout({
   title,
@@ -22,7 +13,6 @@ export function Layout({
   children,
   artwork,
   portrait,
-  playback,
   leading,
   trailing,
 }: {
@@ -37,12 +27,10 @@ export function Layout({
   artwork?: { src: string; alt: string; vt?: string };
   // a smaller image above the title, for pages without square artwork
   portrait?: ReactNode;
-  playback?: TitlePlayback | Promise<TitlePlayback | undefined>;
   leading?: ReactNode;
   trailing?: ReactNode;
 }) {
   const color = useResolved(accentColor).value;
-  const resolvedPlayback = useResolved(playback);
 
   // once the big title scrolls out of view, it moves into the header
   const [atTop, setAtTop] = useState(true);
@@ -67,11 +55,8 @@ export function Layout({
       />
 
       {children ? (
-        <main
-          data-scroll-restoration-id={scrollRegions.page}
-          className="flex min-h-0 flex-col overflow-hidden"
-        >
-          <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+        <main data-scroll-restoration-id={scrollRegions.page} className="min-h-0 overflow-hidden">
+          {children}
         </main>
       ) : (
         // one scrolling stack on small screens, two scrolling columns on large ones
@@ -99,36 +84,17 @@ export function Layout({
             {/* hidden until an image arrives; -mb-6 keeps the usual space above the title */}
             {portrait && <div className="mt-6 -mb-6 hidden has-[img]:block">{portrait}</div>}
 
-            <m.div animate={{ opacity: atTop ? 1 : 0 }} className="mt-6 mb-3 flex items-start">
-              <AnimatePresence initial={false}>
-                {(resolvedPlayback.pending || resolvedPlayback.value) && (
-                  <m.div
-                    className="shrink-0 overflow-hidden"
-                    initial={{ width: 0, marginRight: 0 }}
-                    animate={{ width: "auto", marginRight: 12 }}
-                    exit={{ width: 0, marginRight: 0, opacity: 0 }}
-                  >
-                    <Skeleton loading={resolvedPlayback.pending} label="Loading playback">
-                      <NamedPlayButton
-                        track={resolvedPlayback.value?.track ?? {}}
-                        note={resolvedPlayback.value?.note}
-                        color={color}
-                      />
-                    </Skeleton>
-                  </m.div>
-                )}
-              </AnimatePresence>
-              <h1
-                // the header title has it once scrolled, two of the same name break the transition
-                style={{ viewTransitionName: atTop ? titleVt : undefined }}
-                className={cn(
-                  "text-4xl text-balance [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] max-md:mt-1 md:text-5xl",
-                  titleClassName,
-                )}
-              >
-                {title}
-              </h1>
-            </m.div>
+            <m.h1
+              animate={{ opacity: atTop ? 1 : 0 }}
+              // the header title has it once scrolled, two of the same name break the transition
+              style={{ viewTransitionName: atTop ? titleVt : undefined }}
+              className={cn(
+                "mt-6 mb-3 text-4xl text-balance [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] max-md:mt-7 md:text-5xl",
+                titleClassName,
+              )}
+            >
+              {title}
+            </m.h1>
 
             {leading}
           </div>

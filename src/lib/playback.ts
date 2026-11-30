@@ -4,7 +4,6 @@ import { atomWithStorage } from "jotai/utils";
 export interface PlaybackTrack {
   title?: string;
   artist?: string;
-  artworkSrc?: string;
   url?: string;
 }
 
@@ -16,15 +15,9 @@ export const playOnHoverAtom = atomWithStorage("play-on-hover", false);
 export function itunesPlayback(track: {
   trackName: string;
   artistName: string;
-  artworkUrl100: string;
   previewUrl: string;
 }): PlaybackTrack {
-  return {
-    title: track.trackName,
-    artist: track.artistName,
-    artworkSrc: track.artworkUrl100,
-    url: track.previewUrl,
-  };
+  return { title: track.trackName, artist: track.artistName, url: track.previewUrl };
 }
 
 // the example track everynoise attaches to genres and artists, titled like `e.g. Artist "Title"`

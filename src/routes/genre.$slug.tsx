@@ -2,6 +2,7 @@ import { Chip } from "#components/chip";
 import { GenreChip } from "#components/genre-chip";
 import { ContentPane, Layout } from "#components/layout";
 import { PlatformLinks } from "#components/platform-links";
+import { PlayAction } from "#components/play-action";
 import { TrackCard, useHoverPlayAction } from "#components/play-button";
 import { StatusPage } from "#components/status-page";
 import { WikipediaDescription } from "#components/wikipedia-description";
@@ -44,8 +45,7 @@ export const Route = createFileRoute("/genre/$slug")({
 });
 
 async function genreNotFound(slug: string) {
-  const query = slug.toLowerCase().replace(/[^a-z0-9]/g, "");
-  return notFound({ data: await $everynoise.findSimilarGenres({ data: query }) });
+  return notFound({ data: await $everynoise.findSimilarGenres({ data: slug }) });
 }
 
 function GenreNotFound({ suggestions }: { suggestions: Genre[] }) {
@@ -77,10 +77,17 @@ function RouteComponent() {
       title={genre.genreName}
       titleClassName="capitalize"
       accentColor={genre.style?.color}
-      playback={genre.preview && { track: previewPlayback(genre.preview), note: "example track" }}
       leading={
         <>
-          <PlatformLinks links={genreLinks(genre.links)} />
+          <div className="flex flex-wrap gap-3">
+            <PlayAction
+              playback={
+                genre.preview && { track: previewPlayback(genre.preview), note: "example track" }
+              }
+              accentColor={genre.style?.color}
+            />
+            <PlatformLinks links={genreLinks(genre.links)} />
+          </div>
 
           <WikipediaDescription summary={genre.wikipediaGenre} />
 

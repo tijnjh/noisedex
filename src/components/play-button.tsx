@@ -37,17 +37,6 @@ export function PlayButton({
   );
 }
 
-// a play button that names its track in a popover
-export function NamedPlayButton({
-  track,
-  note,
-  ...props
-}: ComponentProps<typeof PlayButton> & { note?: string }) {
-  const popoverProps = usePopover(<TrackCard track={track} note={note} />);
-
-  return <PlayButton {...props} {...popoverProps} track={track} />;
-}
-
 export function TrackCard({ track, note }: { track: PlaybackTrack; note?: string }) {
   return (
     <div className="flex flex-col">

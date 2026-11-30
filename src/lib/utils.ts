@@ -1,9 +1,5 @@
-const wordSegmenter = new Intl.Segmenter("en", { granularity: "word" });
-
-export function capitalizeWords(text: string): string {
-  return Array.from(wordSegmenter.segment(text), ({ segment, isWordLike }) =>
-    isWordLike ? segment.replace(/^\p{L}/u, (letter) => letter.toLocaleUpperCase("en")) : segment,
-  ).join("");
+export function capitalizeWords(text: string) {
+  return text.replace(/(?<![\p{L}\p{N}'])\p{L}/gu, (letter) => letter.toUpperCase());
 }
 
 export function formatMillis(millis: number): string {
