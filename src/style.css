@@ -21,12 +21,13 @@
   box-sizing: content-box;
 }
 
+/* label and value side by side, one hairline per row */
 dt {
-  @apply border-b whitespace-nowrap opacity-50;
+  @apply border-b border-zinc-950-50/10 py-2 pr-6 whitespace-nowrap text-current/60;
 }
 
 dd {
-  @apply text-right;
+  @apply border-b border-zinc-950-50/10 py-2 text-right;
 }
 
 :root {
@@ -305,6 +306,8 @@ button,
   top: 0;
   height: 75dvh;
   pointer-events: none;
+  /* fade out too, so the edge never shows even where the end color doesn't land on the page background */
+  mask-image: linear-gradient(black 60%, transparent);
   background: linear-gradient(
     in oklch,
     var(--c),

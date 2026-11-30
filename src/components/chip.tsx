@@ -7,6 +7,7 @@ export function Chip({
   subtitle,
   artwork,
   trailing,
+  note,
   color,
   className,
   vt,
@@ -17,6 +18,7 @@ export function Chip({
   subtitle?: string;
   artwork?: string;
   trailing?: ReactNode;
+  note?: string;
   color?: string;
   className?: string;
   // view transition names
@@ -57,6 +59,10 @@ export function Chip({
           <span style={{ viewTransitionName: vt?.title }} className="truncate px-3">
             {children}
           </span>
+        )}
+
+        {note && (
+          <span className="-ml-1.5 shrink-0 pr-3 text-sm tabular-nums opacity-50">{note}</span>
         )}
       </Link>
 

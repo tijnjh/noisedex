@@ -1,10 +1,10 @@
 import { ArtistChips } from "#components/artist-chips";
 import { AsyncContent } from "#components/async-content";
-import { Chip } from "#components/chip";
 import { ContentPane, Layout } from "#components/layout";
 import { PlatformLinks } from "#components/platform-links";
-import { TrackCard, useHoverPlayAction } from "#components/play-button";
+import { PlayAction } from "#components/play-action";
 import { SaveButton } from "#components/save-button";
+import { TrackRow } from "#components/track-row";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $fantano from "#lib/api/platforms/fantano";
 import { encodeItunesId, getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
@@ -17,6 +17,7 @@ import { albumLinks } from "#lib/platform-links";
 import { itunesPlayback } from "#lib/playback";
 import { isoDuration } from "#lib/utils";
 import type { ResultAlbum, ResultMusicTrack } from "itunes-store-api";
+import { Fragment } from "react";
 
 type AlbumData = ReturnType<typeof loadAlbum>;
 
@@ -29,6 +30,10 @@ export function loadAlbum({ album, tracks }: { album: ResultAlbum; tracks: Resul
     album,
     artists: resolveArtistCredit(album.artistName, album.artistId),
     tracks,
+    // the title's play button plays the first track's preview
+    playback: tracks[0]?.previewUrl
+      ? { track: itunesPlayback(tracks[0]), note: "track 1" }
+      : undefined,
     wikipedia: $wikipedia.enrichWithGenres(
       $wikipedia.getAlbumByName({ data: { album: collectionName, artist: artistName } }),
     ),
@@ -70,6 +75,7 @@ export function AlbumPage({
   album,
   artists,
   tracks,
+  playback,
   wikipedia,
   accentColor,
   fantanoReview,
@@ -85,27 +91,29 @@ export function AlbumPage({
         vt: `album-artwork-${album.collectionId}`,
       }}
       leading={
-        <div className="flex flex-col gap-3 lg:mb-32">
-          <SaveButton
-            entry={{
-              id: album.collectionId,
-              kind: "album",
-              title: album.collectionName,
-              subtitle: album.artistName,
-              artwork: album.artworkUrl60,
-            }}
-          />
-
+        <div className="flex flex-col gap-6 lg:mb-32">
           <ArtistChips
             credit={album.artistName}
             artists={artists}
             vt={`artist-${album.artistId}`}
           />
-          <p>
-            released {new Date(album.releaseDate).toLocaleDateString("en", { dateStyle: "long" })}
-          </p>
 
-          <PlatformLinks links={albumLinks(album)} />
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap gap-3">
+              <PlayAction playback={playback} accentColor={accentColor} />
+              <SaveButton
+                entry={{
+                  id: album.collectionId,
+                  kind: "album",
+                  title: album.collectionName,
+                  subtitle: album.artistName,
+                  artwork: album.artworkUrl60,
+                }}
+              />
+            </div>
+            <PlatformLinks iconOnly links={albumLinks(album)} />
+          </div>
+
           <FantanoReview review={fantanoReview} />
           <WikipediaDescription {...wikipedia} />
         </div>
@@ -115,8 +123,13 @@ export function AlbumPage({
           <h2 className="section-divider">tracks</h2>
 
           <div className="flex w-full flex-col gap-3">
-            {tracks.map((track) => (
-              <Track key={track.trackId} track={track} />
+            {tracks.map((track, i) => (
+              <Fragment key={track.trackId}>
+                {track.discCount > 1 && track.discNumber !== tracks[i - 1]?.discNumber && (
+                  <h3 className="section-divider">disc {track.discNumber}</h3>
+                )}
+                <TrackRow track={track} />
+              </Fragment>
             ))}
           </div>
         </ContentPane>
@@ -156,19 +169,5 @@ function FantanoReview({ review }: { review: AlbumData["fantanoReview"] }) {
         ) : null
       }
     </AsyncContent>
-  );
-}
-
-function Track({ track }: { track: ResultMusicTrack }) {
-  const playback = itunesPlayback(track);
-  const hoverProps = useHoverPlayAction(
-    () => playback,
-    (playing) => <TrackCard track={playing} />,
-  );
-
-  return (
-    <Chip {...hoverProps} to="/$itunesId" params={{ itunesId: encodeItunesId(track.trackId) }}>
-      {track.trackName}
-    </Chip>
   );
 }

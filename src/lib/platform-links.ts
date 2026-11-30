@@ -9,14 +9,15 @@ export const platforms = {
     domain: "music.apple.com",
     icon: "/music-apple-com.png",
   },
-  aoty: { name: "AOTY", domain: "albumoftheyear.org" },
-  rym: { name: "RYM", domain: "rateyourmusic.com" },
+  aoty: { name: "AOTY", domain: "albumoftheyear.org", icon: "/albumoftheyear-org.png" },
+  rym: { name: "RYM", domain: "rateyourmusic.com", icon: "/rateyourmusic-com.png" },
   bandcamp: {
     name: "bandcamp",
     domain: "bandcamp.com",
     icon: "/bandcamp-com.png",
   },
-  soundcloak: { name: "soundcloak", domain: "sc.maid.zone" },
+  // the broom from git.maid.zone, where soundcloak lives
+  soundcloak: { name: "soundcloak", domain: "sc.maid.zone", icon: "/sc-maid-zone.png" },
 } as const;
 
 type PlatformId = keyof typeof platforms;
@@ -88,4 +89,17 @@ export function genreLinks(links: GenreLink[] = []): PlatformLink[] {
     icon: platforms.spotify.icon,
     href: link.href,
   }));
+}
+
+// open.spotify.com/search/x → spotify:search:x, open.spotify.com/playlist/id → spotify:playlist:id
+export function spotifyAppUri(href: string) {
+  const url = URL.parse(href);
+  if (url?.hostname !== "open.spotify.com") return;
+
+  const parts = url.pathname.split("/").filter(Boolean);
+  // localized links put the region first: /intl-nl/playlist/id
+  if (parts[0]?.startsWith("intl-")) parts.shift();
+  if (parts.length < 2) return;
+
+  return `spotify:${parts.join(":")}`;
 }

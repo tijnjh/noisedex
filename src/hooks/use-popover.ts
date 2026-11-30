@@ -2,8 +2,8 @@ import { cn } from "cn";
 import { createElement, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-// spread the returned props on the element to anchor to
-export function usePopover(content: ReactNode) {
+// spread the returned props on the element to anchor to; `size` replaces the default fixed width
+export function usePopover(content: ReactNode, { size = "w-72" }: { size?: string } = {}) {
   const hasContent = content != null;
   const anchor = `--popover-${useId().replace(/[^\w-]/g, "")}`;
 
@@ -35,9 +35,13 @@ export function usePopover(content: ReactNode) {
 
   useEffect(() => {
     rootRef.current?.render(
-      createElement("div", { className: "flex w-72 flex-col gap-3 p-3 wrap-break-word" }, content),
+      createElement(
+        "div",
+        { className: cn("flex flex-col gap-3 p-3 wrap-break-word", size) },
+        content,
+      ),
     );
-  }, [isOpen, hasContent, content]);
+  }, [isOpen, hasContent, content, size]);
 
   const open = (event: { currentTarget: HTMLElement }, touch?: boolean) => {
     setIsOpen(touch ? "touch" : true);
