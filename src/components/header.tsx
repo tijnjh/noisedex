@@ -107,6 +107,7 @@ function CollapsibleLetters({
           initial={{ width: 0 }}
           animate={{ width: "auto" }}
           exit={{ width: 0 }}
+          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
           style={{ viewTransitionName: vt }}
         >
           {children}
