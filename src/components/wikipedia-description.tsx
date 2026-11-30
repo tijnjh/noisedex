@@ -2,6 +2,7 @@ import { AsyncContent } from "#components/async-content";
 import { GenreList } from "#components/genre-list";
 import type { WikipediaSummary } from "#lib/api/platforms/wikipedia";
 import { Collapsible } from "@base-ui/react/collapsible";
+import { hapticTrigger } from "ios-haptics";
 import { useEffect, useRef, useState } from "react";
 
 const sampleArticle: WikipediaSummary = {
@@ -71,7 +72,7 @@ function Article({ article }: { article: WikipediaSummary }) {
 
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
         {(overflows || open) && (
-          <Collapsible.Trigger className="btn">
+          <Collapsible.Trigger ref={hapticTrigger} className="btn">
             {open ? "show less" : "show more"}
           </Collapsible.Trigger>
         )}
