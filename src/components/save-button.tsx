@@ -1,6 +1,7 @@
 import { BookmarkIcon } from "#components/bookmark-icon";
 import { useSavedToggle, type SavedEntry } from "#lib/saved";
 import { hapticTrigger } from "ios-haptics";
+import { TextMorph } from "torph/react";
 
 export function SaveButton({ entry }: { entry: Omit<SavedEntry, "savedAt"> }) {
   const { isSaved, toggle } = useSavedToggle(entry);
@@ -15,7 +16,9 @@ export function SaveButton({ entry }: { entry: Omit<SavedEntry, "savedAt"> }) {
     >
       <BookmarkIcon filled={isSaved} />
 
-      {isSaved ? "saved for later" : "save for later"}
+      <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
+        {isSaved ? "saved for later" : "save for later"}
+      </TextMorph>
     </button>
   );
 }
