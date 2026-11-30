@@ -1,6 +1,19 @@
 import { cached } from "../../cache.server";
 import * as catalog from "./itunes-catalog";
 
+// itunes 403s our prod ip, so when ITUNES_PROXY (a base url like https://some-itunes-proxy.fly.dev)
+// is set, itunes.apple.com calls go there instead; unset, everything stays direct
+const itunesOrigin = "https://itunes.apple.com";
+const proxy = process.env.ITUNES_PROXY?.replace(/\/+$/, "");
+if (proxy) {
+  const direct = globalThis.fetch;
+  globalThis.fetch = ((input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    if (!url.startsWith(`${itunesOrigin}/`)) return direct(input, init);
+    return direct(proxy + url.slice(itunesOrigin.length), init);
+  }) as typeof fetch;
+}
+
 const attempts = 2;
 
 // the client only throws the status text, and a block or rate limit won't clear in 300ms
