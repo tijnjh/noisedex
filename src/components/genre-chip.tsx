@@ -12,7 +12,7 @@ export function GenreChip({ genre }: { genre: Genre }) {
     <Chip
       containerProps={hoverProps}
       color={genre.style.color}
-      className="lowercase"
+      className="capitalize"
       to="/genre/$slug"
       params={{ slug }}
       vt={{ title: `genre-${slug}` }}

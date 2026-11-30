@@ -214,7 +214,7 @@ function Genres({ genres }: { genres: ArtistGenres }) {
         {genres.plain.map((name) => (
           <Chip
             key={name}
-            className="lowercase"
+            className="capitalize"
             to="/genre/$slug"
             params={{ slug: genreNameToSlug(name) }}
           >
