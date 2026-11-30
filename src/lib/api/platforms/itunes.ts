@@ -44,6 +44,11 @@ export const getArtistName = (id: number) => {
   return api.getArtistName(id, country);
 };
 
+export const getArtistNames = (ids: number[]) => {
+  const { api, country } = source();
+  return api.getArtistNames(ids, country);
+};
+
 export const searchArtists = (name: string) => {
   const { api, country } = source();
   return api.searchArtists(name, country);

@@ -9,6 +9,7 @@ import { SaveButton } from "#components/save-button";
 import { Section } from "#components/section";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
+import * as $itunes from "#lib/api/platforms/itunes";
 import type { Genre } from "#lib/api/platforms/everynoise-data";
 import {
   encodeItunesId,
@@ -16,7 +17,7 @@ import {
   releaseFilters,
 } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
-import { findCollaborators, type Collaborator } from "#lib/collaborators";
+import { findCollaborators, firstCreditedIds, type Collaborator } from "#lib/collaborators";
 import { siteName } from "#lib/constants";
 import { pageHead } from "#lib/head";
 import { artistLinks } from "#lib/platform-links";
@@ -56,10 +57,18 @@ export function loadArtist({
     .getArtistByName({ data: artist.artistName })
     .catch(() => undefined);
 
+  const releases = [...albums, ...tracks];
+
+  const roughCollaborators = findCollaborators(artist, releases);
+
   return {
     artist,
     albums,
-    collaborators: findCollaborators(artist, [...albums, ...tracks]),
+    roughCollaborators,
+    collaborators: $itunes.getArtistNames(firstCreditedIds(artist, releases)).then(
+      (names) => findCollaborators(artist, releases, names),
+      () => roughCollaborators,
+    ),
     wikipedia: $wikipedia.enrichWithGenres($wikipedia.getArtistByName({ data: artist.artistName })),
     everynoiseArtist,
     accentColor: everynoiseArtist.then((artist) => artist?.style.color),
@@ -81,6 +90,7 @@ export function artistHead({ artist }: ArtistData) {
 export function ArtistPage({
   artist,
   albums,
+  roughCollaborators,
   collaborators,
   wikipedia,
   everynoiseArtist,
@@ -123,11 +133,20 @@ export function ArtistPage({
             <GenreList
               title="itunes genre"
               names={[artist.primaryGenreName]}
-              className={collaborators.length ? undefined : "lg:mb-32"}
+              className={roughCollaborators.length ? undefined : "lg:mb-32"}
             />
           )}
 
-          <Collaborators key={artist.artistId} collaborators={collaborators} className="lg:mb-32" />
+          <AsyncContent
+            key={artist.artistId}
+            promise={collaborators}
+            sample={roughCollaborators}
+            label="Loading collaborators"
+          >
+            {(collaborators) => (
+              <Collaborators collaborators={collaborators} className="lg:mb-32" />
+            )}
+          </AsyncContent>
         </>
       }
       trailing={<Discography releases={albums} />}

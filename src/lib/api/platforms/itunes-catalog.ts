@@ -65,6 +65,23 @@ export async function getArtistName(id: number, country: StoreCountry) {
   return artist?.wrapperType === "artist" ? artist.artistName : undefined;
 }
 
+// one lookup takes a comma separated list of ids
+export async function getArtistNames(ids: number[], country: StoreCountry) {
+  const chunks = Array.from({ length: Math.ceil(ids.length / catalogLimit) }, (_, i) =>
+    ids.slice(i * catalogLimit, (i + 1) * catalogLimit),
+  );
+
+  const responses = await Promise.all(
+    chunks.map((chunk) => lookup("id", chunk.join(",") as unknown as number, { country })),
+  );
+
+  return responses.flatMap(({ results }) =>
+    (results as ResultMusicArtist[])
+      .filter((artist) => artist.wrapperType === "artist")
+      .map((artist) => artist.artistName),
+  );
+}
+
 // keeps one edition per release: explicit over clean, then the earliest
 function mergeCatalogEditions(albums: ResultAlbum[]) {
   const editions = new Map<string, ResultAlbum>();
