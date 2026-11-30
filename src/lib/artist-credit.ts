@@ -64,7 +64,7 @@ export async function resolveArtistCredit(
 ): Promise<CreditedArtist[]> {
   if (!isJointCredit(credit)) return [{ name: credit, artistId }];
 
-  const firstName = await $itunes.getArtistName(artistId).catch(() => undefined);
+  const [firstName] = await $itunes.getArtistNames([artistId]).catch(() => []);
 
   const [first, ...rest] = splitArtistCredit(credit, firstName ? [firstName] : []);
 

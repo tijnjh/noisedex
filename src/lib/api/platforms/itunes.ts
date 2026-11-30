@@ -39,11 +39,6 @@ export const getMusic = async (id: number) => {
   }
 };
 
-export const getArtistName = (id: number) => {
-  const { api, country } = source();
-  return api.getArtistName(id, country);
-};
-
 export const getArtistNames = (ids: number[]) => {
   const { api, country } = source();
   return api.getArtistNames(ids, country);

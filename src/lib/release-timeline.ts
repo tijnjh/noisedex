@@ -1,27 +1,29 @@
 import type { ResultAlbum } from "itunes-store-api";
 
-const monthFormatter = new Intl.DateTimeFormat("en", {
-  month: "short",
-  timeZone: "UTC",
-});
+const monthFormatter = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" });
 
 export function buildReleaseTimeline(releases: ResultAlbum[]) {
-  const sorted = releases
-    .map((release) => ({ release, date: new Date(release.releaseDate) }))
-    .sort((a, b) => b.date.getTime() - a.date.getTime());
+  const sorted = [...releases].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
 
-  return sorted.map(({ release, date }, index) => {
-    const previous = sorted[index - 1]?.date;
+  const years: {
+    year: number;
+    entries: { release: ResultAlbum; month?: string; dateTime: string }[];
+  }[] = [];
+
+  sorted.forEach((release, index) => {
+    const date = new Date(release.releaseDate);
+    const dateTime = release.releaseDate.slice(0, 7);
     const year = date.getUTCFullYear();
-    const showYear = year !== previous?.getUTCFullYear();
-    const showMonth = showYear || date.getUTCMonth() !== previous?.getUTCMonth();
+    const newMonth = index === 0 || sorted[index - 1].releaseDate.slice(0, 7) !== dateTime;
 
-    return {
+    if (years.at(-1)?.year !== year) years.push({ year, entries: [] });
+
+    years.at(-1)!.entries.push({
       release,
-      year,
-      showYear,
-      month: showMonth ? monthFormatter.format(date).toLowerCase() : null,
-      dateTime: date.toISOString().slice(0, 7),
-    };
+      month: newMonth ? monthFormatter.format(date).toLowerCase() : undefined,
+      dateTime,
+    });
   });
+
+  return years;
 }

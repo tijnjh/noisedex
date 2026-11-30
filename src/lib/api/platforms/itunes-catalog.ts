@@ -58,13 +58,6 @@ export async function getMusic(id: number, country: StoreCountry) {
   }
 }
 
-export async function getArtistName(id: number, country: StoreCountry) {
-  const { results } = await lookup("id", id, { country });
-  const [artist] = results as (ResultMusicArtist | undefined)[];
-
-  return artist?.wrapperType === "artist" ? artist.artistName : undefined;
-}
-
 // one lookup takes a comma separated list of ids
 export async function getArtistNames(ids: number[], country: StoreCountry) {
   const chunks = Array.from({ length: Math.ceil(ids.length / catalogLimit) }, (_, i) =>

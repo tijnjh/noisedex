@@ -7,11 +7,9 @@ import type { ResultAlbum, ResultMusicTrack } from "itunes-store-api";
 
 export function MusicChip({
   music,
-  showArtist = false,
   subtitle,
 }: {
   music: ResultAlbum | ResultMusicTrack;
-  showArtist?: boolean;
   subtitle?: string;
 }) {
   const track = music.wrapperType === "track" ? music : undefined;
@@ -34,7 +32,7 @@ export function MusicChip({
               img: `album-artwork-${music.collectionId}`,
             }
       }
-      subtitle={subtitle ?? (showArtist ? music.artistName : undefined)}
+      subtitle={subtitle}
       to="/$itunesId"
       params={{
         itunesId: encodeItunesId(track?.trackId ?? music.collectionId),

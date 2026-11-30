@@ -6,7 +6,7 @@ import { siteName } from "#lib/constants";
 import { useSavedEntries, type SavedEntry } from "#lib/saved";
 import { scrollRegions } from "#lib/scroll-regions";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AnimatePresence, LazyMotion, MotionConfig, useReducedMotion } from "motion/react";
+import { AnimatePresence, LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
 import { hapticTrigger } from "ios-haptics";
 import { useState } from "react";
@@ -26,7 +26,6 @@ const loadLayoutFeatures = () => import("#lib/motion-max").then((module) => modu
 
 function RouteComponent() {
   const { entries, remove } = useSavedEntries();
-  const reduceMotion = useReducedMotion();
 
   // the empty state waits until the last chip has finished leaving
   const [removing, setRemoving] = useState(false);
@@ -56,7 +55,7 @@ function RouteComponent() {
                       transition={{ layout: { duration: 0.25, ease: [0.23, 1, 0.32, 1] } }}
                       exit={{
                         opacity: 0,
-                        scale: reduceMotion ? 1 : 0.97,
+                        scale: 0.97,
                         transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] },
                       }}
                     >

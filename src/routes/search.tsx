@@ -67,7 +67,7 @@ function RouteComponent() {
         data-scroll-restoration-id={scrollRegions.content}
         className="flex h-full flex-col gap-3 overflow-y-auto p-3"
       >
-        <Results title="artists" label="Artists" count={artists.length}>
+        <Results title="artists" count={artists.length}>
           {artists.map((artist) => (
             <Chip
               key={artist.artistId}
@@ -80,15 +80,15 @@ function RouteComponent() {
           ))}
         </Results>
 
-        <Results title="albums" label="Albums" count={albums.length}>
+        <Results title="albums" count={albums.length}>
           {albums.map((album) => (
-            <MusicChip key={album.collectionId} music={album} showArtist />
+            <MusicChip key={album.collectionId} music={album} subtitle={album.artistName} />
           ))}
         </Results>
 
-        <Results title="tracks" label="Tracks" count={tracks.length}>
+        <Results title="tracks" count={tracks.length}>
           {tracks.map((track) => (
-            <MusicChip key={track.trackId} music={track} showArtist />
+            <MusicChip key={track.trackId} music={track} subtitle={track.artistName} />
           ))}
         </Results>
 
@@ -102,19 +102,17 @@ function RouteComponent() {
 
 function Results({
   title,
-  label,
   count,
   children,
 }: {
   title: string;
-  label: string;
   count: number;
   children: ReactNode;
 }) {
   if (!count) return;
 
   return (
-    <Section title={title} label={label}>
+    <Section title={title}>
       <div className="cool-grid">{children}</div>
     </Section>
   );

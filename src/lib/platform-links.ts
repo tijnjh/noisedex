@@ -24,7 +24,7 @@ type PlatformId = keyof typeof platforms;
 
 export interface PlatformLink {
   name: string;
-  icon?: string;
+  icon: string;
   href: string;
 }
 
@@ -96,10 +96,5 @@ export function spotifyAppUri(href: string) {
   const url = URL.parse(href);
   if (url?.hostname !== "open.spotify.com") return;
 
-  const parts = url.pathname.split("/").filter(Boolean);
-  // localized links put the region first: /intl-nl/playlist/id
-  if (parts[0]?.startsWith("intl-")) parts.shift();
-  if (parts.length < 2) return;
-
-  return `spotify:${parts.join(":")}`;
+  return `spotify${url.pathname.replaceAll("/", ":")}`;
 }

@@ -289,19 +289,12 @@ function Discography({ releases }: { releases: ResultAlbum[] }) {
   const { filter = "All" } = musicRoute.useSearch();
   const navigate = musicRoute.useNavigate();
 
-  const timeline = buildReleaseTimeline(
+  const years = buildReleaseTimeline(
     releases.filter((release) => matchesReleaseFilter(release.collectionName, filter)),
   );
 
-  // one group per year, so the year can stick beside its releases
-  const years: { year: number; entries: typeof timeline }[] = [];
-  for (const entry of timeline) {
-    if (entry.showYear) years.push({ year: entry.year, entries: [] });
-    years.at(-1)?.entries.push(entry);
-  }
-
   return (
-    <ContentPane label="Release timeline">
+    <ContentPane label="Release timeline" className="pb-32">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex h-9 shrink-0 items-center text-xl font-semibold">discography</h2>
 
@@ -330,7 +323,7 @@ function Discography({ releases }: { releases: ResultAlbum[] }) {
         </div>
       </div>
 
-      {!timeline.length && <p role="status">no releases found</p>}
+      {!years.length && <p role="status">no releases found</p>}
 
       {years.map(({ year, entries }) => (
         <section
@@ -357,7 +350,6 @@ function Discography({ releases }: { releases: ResultAlbum[] }) {
           </div>
         </section>
       ))}
-      <div className="h-29 shrink-0" />
     </ContentPane>
   );
 }
@@ -365,6 +357,5 @@ function Discography({ releases }: { releases: ResultAlbum[] }) {
 // "album · 12 tracks"
 function releaseSubtitle(release: ResultAlbum) {
   const type = releaseTypeLabels[getReleaseType(release.collectionName)];
-  const count = release.trackCount;
-  return count ? `${type} · ${count} ${count === 1 ? "track" : "tracks"}` : type;
+  return `${type} · ${release.trackCount} ${release.trackCount === 1 ? "track" : "tracks"}`;
 }
