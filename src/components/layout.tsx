@@ -119,6 +119,8 @@ export function Layout({
                 )}
               </AnimatePresence>
               <h1
+                // the header title has it once scrolled, two of the same name break the transition
+                style={{ viewTransitionName: atTop ? titleVt : undefined }}
                 className={cn(
                   "text-4xl text-balance [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] max-md:mt-1 md:text-5xl",
                   titleClassName,
