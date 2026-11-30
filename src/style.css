@@ -324,18 +324,18 @@ button,
 }
 
 [data-wikipedia-description] {
-  --description-preview-height: 4lh;
+  --preview-height: 4lh;
 }
 
-[data-wikipedia-description]:has(> [data-wikipedia-panel]:not([hidden]))
-  > [data-wikipedia-preview] {
+/* a clipped preview that the full panel grows out of, see wikipedia-description.tsx */
+[data-preview-collapsible]:has(> [data-preview-panel]:not([hidden])) > [data-preview] {
   visibility: hidden;
 }
 
-[data-wikipedia-panel] {
+[data-preview-panel] {
   height: var(--collapsible-panel-height);
-  min-height: var(--description-preview-height);
-  margin-top: calc(-1 * var(--description-preview-height));
+  min-height: var(--preview-height);
+  margin-top: calc(-1 * var(--preview-height));
   overflow: hidden;
   transition: height 200ms var(--ease-out);
 
@@ -345,12 +345,12 @@ button,
 
   &[data-starting-style],
   &[data-ending-style] {
-    height: var(--description-preview-height);
+    height: var(--preview-height);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-wikipedia-panel] {
+  [data-preview-panel] {
     transition: none;
   }
 }

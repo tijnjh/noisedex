@@ -57,17 +57,22 @@ function Article({ article }: { article: WikipediaSummary }) {
   }, [article.extract]);
 
   return (
-    <Collapsible.Root open={open} onOpenChange={setOpen} data-wikipedia-description>
+    <Collapsible.Root
+      open={open}
+      onOpenChange={setOpen}
+      data-wikipedia-description
+      data-preview-collapsible
+    >
       <p
         ref={previewRef}
         aria-hidden={open || undefined}
-        data-wikipedia-preview
+        data-preview
         className="line-clamp-4 whitespace-pre-line"
       >
         {article.extract}
       </p>
 
-      <Collapsible.Panel data-wikipedia-panel>
+      <Collapsible.Panel data-preview-panel>
         <p className="whitespace-pre-line">{article.extract}</p>
       </Collapsible.Panel>
 

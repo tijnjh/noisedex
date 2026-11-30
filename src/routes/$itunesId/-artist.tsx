@@ -25,7 +25,10 @@ import { buildReleaseTimeline } from "#lib/release-timeline";
 import { getRouteApi } from "@tanstack/react-router";
 import { hapticTrigger } from "ios-haptics";
 import type { ResultAlbum, ResultMusicArtist, ResultMusicTrack } from "itunes-store-api";
-import { Fragment } from "react";
+import { Collapsible } from "@base-ui/react/collapsible";
+import { cn } from "cn";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { TextMorph } from "torph/react";
 
 const musicRoute = getRouteApi("/$itunesId/");
 
@@ -124,7 +127,7 @@ export function ArtistPage({
             />
           )}
 
-          <Collaborators collaborators={collaborators} className="lg:mb-32" />
+          <Collaborators key={artist.artistId} collaborators={collaborators} className="lg:mb-32" />
         </>
       }
       trailing={<Discography releases={albums} />}
@@ -141,17 +144,62 @@ function Collaborators({
   collaborators: Collaborator[];
   className?: string;
 }) {
+  const [open, setOpen] = useState(false);
+  const [previewHeight, setPreviewHeight] = useState<number>();
+  const previewRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const preview = previewRef.current;
+    if (!preview) return;
+
+    const observer = new ResizeObserver(() => setPreviewHeight(preview.offsetHeight));
+
+    observer.observe(preview);
+    return () => observer.disconnect();
+  }, [collaborators]);
+
   if (!collaborators.length) return;
 
-  const shown = collaborators.slice(0, shownCollaborators);
+  const chips = (collaborators: Collaborator[], className?: string) => (
+    <div className={cn("flex flex-wrap gap-grid-gap", className)}>
+      {collaborators.map(({ name, artistId }) => (
+        <ArtistChip key={name} name={name} artistId={artistId} />
+      ))}
+    </div>
+  );
+
+  if (collaborators.length <= shownCollaborators) {
+    return (
+      <Section title="collabed with" className={className}>
+        {chips(collaborators)}
+      </Section>
+    );
+  }
 
   return (
     <Section title="collabed with" className={className}>
-      <div className="flex flex-wrap gap-grid-gap">
-        {shown.map(({ name, artistId }) => (
-          <ArtistChip key={name} name={name} artistId={artistId} />
-        ))}
-      </div>
+      {/* desktop has room for everyone, phones get a toggle */}
+      {chips(collaborators, "max-lg:hidden")}
+
+      <Collapsible.Root
+        className="lg:hidden"
+        open={open}
+        onOpenChange={setOpen}
+        data-preview-collapsible
+        style={{ "--preview-height": `${previewHeight ?? 0}px` } as CSSProperties}
+      >
+        <div ref={previewRef} aria-hidden={open || undefined} data-preview>
+          {chips(collaborators.slice(0, shownCollaborators))}
+        </div>
+
+        <Collapsible.Panel data-preview-panel>{chips(collaborators)}</Collapsible.Panel>
+
+        <Collapsible.Trigger ref={hapticTrigger} className="mt-3 btn">
+          <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
+            {open ? "show less" : `show all ${collaborators.length}`}
+          </TextMorph>
+        </Collapsible.Trigger>
+      </Collapsible.Root>
     </Section>
   );
 }
