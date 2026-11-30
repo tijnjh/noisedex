@@ -6,6 +6,9 @@ import { siteName } from "#lib/constants";
 import { useSavedEntries, type SavedEntry } from "#lib/saved";
 import { scrollRegions } from "#lib/scroll-regions";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AnimatePresence, LazyMotion, MotionConfig, useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
+import { useState } from "react";
 
 export const Route = createFileRoute("/saved")({
   ssr: false,
@@ -18,8 +21,14 @@ export const Route = createFileRoute("/saved")({
   component: RouteComponent,
 });
 
+const loadLayoutFeatures = () => import("#lib/motion-max").then((module) => module.default);
+
 function RouteComponent() {
   const { entries, remove } = useSavedEntries();
+  const reduceMotion = useReducedMotion();
+
+  // the empty state waits until the last chip has finished leaving
+  const [removing, setRemoving] = useState(false);
 
   return (
     <Layout>
@@ -29,15 +38,43 @@ function RouteComponent() {
       >
         <h1 className="section-divider">saved for later</h1>
 
-        {entries.length ? (
-          <div className="cool-grid">
-            {entries.map((entry) => (
-              <SavedChip key={entry.id} entry={entry} onRemove={() => remove(entry.id)} />
-            ))}
-          </div>
-        ) : (
-          <EmptyState />
+        {(entries.length > 0 || removing) && (
+          // domMax adds the layout animations that slide the remaining chips into place
+          <LazyMotion features={loadLayoutFeatures} strict>
+            <MotionConfig reducedMotion="user">
+              <div className="relative grid grid-cols-1 gap-3 md:cool-grid">
+                <AnimatePresence
+                  initial={false}
+                  mode="popLayout"
+                  onExitComplete={() => setRemoving(false)}
+                >
+                  {entries.map((entry) => (
+                    <m.div
+                      key={entry.id}
+                      layout="position"
+                      transition={{ layout: { duration: 0.25, ease: [0.23, 1, 0.32, 1] } }}
+                      exit={{
+                        opacity: 0,
+                        scale: reduceMotion ? 1 : 0.97,
+                        transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] },
+                      }}
+                    >
+                      <SavedChip
+                        entry={entry}
+                        onRemove={() => {
+                          setRemoving(true);
+                          remove(entry.id);
+                        }}
+                      />
+                    </m.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+            </MotionConfig>
+          </LazyMotion>
         )}
+
+        {!entries.length && !removing && <EmptyState />}
       </div>
     </Layout>
   );
@@ -71,13 +108,16 @@ function SavedChip({ entry, onRemove }: { entry: SavedEntry; onRemove: () => voi
 function EmptyState() {
   return (
     <div role="status" className="flex flex-col items-start gap-3 opacity-75">
-      <p className="flex items-center gap-2">
-        nothing saved yet. use <BookmarkIcon /> save for later on an artist, album or track.
+      <p className="enter [--i:0]">
+        nothing saved yet. use <BookmarkIcon className="inline align-text-bottom" /> save for later
+        on an artist, album or track.
       </p>
 
-      <Link to="/" className="btn">
-        browse genres
-      </Link>
+      <div className="enter [--i:1]">
+        <Link to="/" className="btn">
+          browse genres
+        </Link>
+      </div>
     </div>
   );
 }

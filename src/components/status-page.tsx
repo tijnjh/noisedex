@@ -20,17 +20,17 @@ export function StatusPage({
     <Layout>
       <div className="grid h-full place-items-center overflow-y-auto p-3">
         <div className="flex w-full max-w-md flex-col items-start gap-3">
-          <span aria-hidden="true" className="text-7xl opacity-20 md:text-8xl">
+          <span aria-hidden="true" className="enter text-7xl opacity-20 [--i:0] md:text-8xl">
             {code}
           </span>
 
-          <h1 className="text-4xl text-balance md:text-5xl">{title}</h1>
+          <h1 className="enter text-4xl text-balance [--i:1] md:text-5xl">{title}</h1>
 
-          <div className="flex flex-col gap-3 text-pretty opacity-75">{children}</div>
+          <div className="flex enter flex-col gap-3 text-pretty opacity-75 [--i:2]">{children}</div>
 
-          {extra}
+          {extra && <div className="w-full enter [--i:3]">{extra}</div>}
 
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="mt-3 flex enter flex-wrap gap-3 [--i:3]">
             {actions}
             <Link to="/" className={actions ? "btn" : "btn-inverse"}>
               browse genres
