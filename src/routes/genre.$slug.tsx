@@ -6,7 +6,7 @@ import { TrackCard, useHoverPlayAction } from "#components/play-button";
 import { StatusPage } from "#components/status-page";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
-import type { Artist, Genre } from "#lib/api/platforms/everynoise-data";
+import { genreNameToSlug, type Artist, type Genre } from "#lib/api/platforms/everynoise-data";
 import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import { siteName } from "#lib/constants";
@@ -75,6 +75,7 @@ function RouteComponent() {
   return (
     <Layout
       title={genre.genreName}
+      titleVt={`genre-${genreNameToSlug(genre.genreName)}`}
       titleClassName="capitalize"
       accentColor={genre.style?.color}
       playback={genre.preview && { track: previewPlayback(genre.preview), note: "example track" }}
