@@ -6,17 +6,13 @@ import { redact } from "@tanstack/redact/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
-export default defineConfig({
-  plugins: lazyPlugins(() => [
-    tanstackStart(),
-    nitroV2Plugin(),
-    react(),
-    redact(),
-    tailwindcss(),
-  ]),
+export default defineConfig(({ command }) => ({
+  plugins: lazyPlugins(() => [tanstackStart(), nitroV2Plugin(), react(), redact(), tailwindcss()]),
 
   ssr: {
-    noExternal: true,
+    // bundle every dependency for production; dev leaves them to node,
+    // as vite's dev module runner can't evaluate commonjs deps such as cheerio's boolbase
+    noExternal: command === "build" ? true : undefined,
   },
 
   lint: {
@@ -83,4 +79,4 @@ export default defineConfig({
   fmt: {
     ignorePatterns: ["src/routeTree.gen.ts", "pnpm-lock.yaml"],
   },
-});
+}));

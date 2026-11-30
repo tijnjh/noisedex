@@ -12,7 +12,7 @@ export function SaveButton({ entry }: { entry: Omit<SavedEntry, "savedAt"> }) {
       type="button"
       aria-pressed={isSaved}
       onClick={toggle}
-      className={isSaved ? "btn-inverse self-start" : "btn self-start"}
+      className={isSaved ? "btn-inverse shrink-0 self-start" : "btn shrink-0 self-start"}
     >
       <BookmarkIcon filled={isSaved} />
 
