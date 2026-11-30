@@ -132,6 +132,10 @@ export function AlbumPage({
               </Fragment>
             ))}
           </div>
+
+          <p className="text-sm opacity-60">
+            released {new Date(album.releaseDate).toLocaleDateString("en", { dateStyle: "long" })}
+          </p>
         </ContentPane>
       }
     />
