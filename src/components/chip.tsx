@@ -1,7 +1,6 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { cn } from "cn";
-import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
-import { SmoothCorners } from "@lisse/react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 export function Chip({
   children,
