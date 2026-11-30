@@ -33,3 +33,33 @@ pnpm dev
 
 `pnpm check` checks formatting, lint and types `pnpm build` builds for production;
 `node .output/server/index.mjs` starts the server.
+
+## itunes proxy
+
+if itunes starts answering your server with `Forbidden` (it blocks some datacenter ips), deploy this script somewhere it isn't blocked and point `ITUNES_PROXY` at it, e.g. `ITUNES_PROXY=https://your-proxy-domain.com`. unset, itunes is called directly
+
+```js
+// server.mjs - forwards /lookup and /search to itunes.apple.com
+import { createServer } from "node:http";
+
+const port = Number(process.env.PORT) || 8080;
+const allowed = new Set(["/lookup", "/search"]);
+
+createServer(async (req, res) => {
+  const url = new URL(req.url, "http://x");
+  if (req.method !== "GET" || !allowed.has(url.pathname)) return res.writeHead(404).end();
+
+  try {
+    const upstream = await fetch(`https://itunes.apple.com${url.pathname}${url.search}`, {
+      signal: AbortSignal.timeout(10_000),
+    });
+    res.writeHead(upstream.status, upstream.statusText, {
+      "content-type": upstream.headers.get("content-type") ?? "application/json",
+    });
+    res.end(Buffer.from(await upstream.arrayBuffer()));
+  } catch (error) {
+    console.error(url.pathname + url.search, error);
+    res.writeHead(502, "Bad Gateway").end();
+  }
+}).listen(port, () => console.log(`itunes proxy on :${port}`));
+```
