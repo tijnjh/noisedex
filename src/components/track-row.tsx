@@ -25,7 +25,7 @@ export function TrackRow({
   current?: boolean;
 }) {
   const playback = itunesPlayback(track);
-  const hoverProps = useHoverPlayAction(
+  const hover = useHoverPlayAction(
     () => playback,
     (playing) => <TrackCard track={playing} />,
   );
@@ -35,7 +35,7 @@ export function TrackRow({
       <PlayButton track={playback} className="-mr-px btn" />
 
       <Link
-        {...hoverProps}
+        {...hover.props}
         to="/$itunesId"
         params={{ itunesId: encodeItunesId(track.trackId) }}
         draggable={false}
@@ -55,6 +55,8 @@ export function TrackRow({
           </span>
         )}
       </Link>
+
+      {hover.popover}
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import { useGenreFilters } from "#hooks/use-genre-filters";
-import { usePopover } from "#hooks/use-popover";
 import { playOnHoverAtom } from "#lib/playback";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { cn } from "cn";
@@ -9,6 +8,7 @@ import * as m from "motion/react-m";
 import { useState, type ReactNode } from "react";
 import { TextMorph } from "torph/react";
 import { BookmarkIcon } from "./bookmark-icon";
+import { usePopover } from "./popover";
 import { LogoGlyph } from "./logo-glyph";
 import { Switch } from "./switch";
 
@@ -194,23 +194,27 @@ function SearchBar() {
 
 // cycles the homepage genre order; the popover names the current and next order
 function SortButton({ filters }: { filters: ReturnType<typeof useGenreFilters> }) {
-  const popoverProps = usePopover(
+  const { props, popover } = usePopover(
     <p>
       sorted by {filters.sort.value}. click to sort by {filters.nextSort.value}.
     </p>,
   );
 
   return (
-    <button
-      {...popoverProps}
-      type="button"
-      onClick={filters.cycleSort}
-      aria-label={`Sorted by ${filters.sort.value}; sort by ${filters.nextSort.value}`}
-      className="btn size-9 shrink-0 justify-center px-0 text-sm"
-    >
-      <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
-        {filters.sort.label}
-      </TextMorph>
-    </button>
+    <>
+      <button
+        {...props}
+        type="button"
+        onClick={filters.cycleSort}
+        aria-label={`Sorted by ${filters.sort.value}; sort by ${filters.nextSort.value}`}
+        className="btn size-9 shrink-0 justify-center px-0 text-sm"
+      >
+        <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
+          {filters.sort.label}
+        </TextMorph>
+      </button>
+
+      {popover}
+    </>
   );
 }
