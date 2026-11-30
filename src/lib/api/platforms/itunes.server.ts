@@ -36,5 +36,6 @@ function resilient<Args extends unknown[], T>(name: string, load: (...args: Args
 
 export const getMusic = cached(resilient("getMusic", catalog.getMusic));
 export const getArtistName = cached(resilient("getArtistName", catalog.getArtistName));
+export const getArtistNames = cached(resilient("getArtistNames", catalog.getArtistNames));
 export const searchArtists = cached(resilient("searchArtists", catalog.searchArtists));
 export const searchMusic = cached(resilient("searchMusic", catalog.searchMusic));

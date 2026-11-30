@@ -1,4 +1,4 @@
-import { nameKey, splitArtistCredit, type CreditedArtist } from "#lib/artist-credit";
+import { isJointCredit, nameKey, splitArtistCredit, type CreditedArtist } from "#lib/artist-credit";
 import type { ResultAlbum, ResultMusicTrack } from "itunes-store-api";
 
 export interface Collaborator extends CreditedArtist {
@@ -10,15 +10,29 @@ const featuredCredit = /[([](?:feat\.?|ft\.?|featuring|with)\s+([^)\]]+)[)\]]/gi
 // dj mixes credit everyone they mash together
 const djMix = /\(DJ Mix\)|[[(]Mixed[\])]/i;
 
+// itunes only ids a credit's first artist, whose full name shows which "&"s belong to it
+export function firstCreditedIds(
+  artist: { artistId: number },
+  releases: (ResultAlbum | ResultMusicTrack)[],
+) {
+  const ids = releases
+    .filter((release) => release.artistId !== artist.artistId && isJointCredit(release.artistName))
+    .map((release) => release.artistId);
+
+  return [...new Set(ids)];
+}
+
 export function findCollaborators(
   artist: { artistName: string },
   releases: (ResultAlbum | ResultMusicTrack)[],
+  knownNames: string[] = [],
 ): Collaborator[] {
   const selfKey = nameKey(artist.artistName);
 
   const found = new Map<string, { name: string; artistId?: number; releases: Set<number> }>();
 
-  const splitCredit = (credit: string) => splitArtistCredit(credit, [artist.artistName]);
+  const splitCredit = (credit: string) =>
+    splitArtistCredit(credit, [artist.artistName, ...knownNames]);
 
   for (const release of releases) {
     const title = "trackName" in release ? release.trackName : release.collectionName;
