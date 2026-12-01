@@ -5,9 +5,10 @@ import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 export default createServerEntry({
   async fetch(request, options) {
     const url = new URL(request.url);
-    const host = process.env.CANONICAL_HOST || "noisedex.com";
+    // an empty CANONICAL_HOST turns the redirect off, so previews stay on their own url
+    const host = process.env.CANONICAL_HOST ?? "noisedex.com";
 
-    if (!import.meta.env.DEV && url.host !== host) {
+    if (!import.meta.env.DEV && host && url.host !== host) {
       return new Response(null, {
         status: 307,
         headers: {
