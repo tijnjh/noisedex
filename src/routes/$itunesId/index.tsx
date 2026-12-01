@@ -1,6 +1,7 @@
 import { LoadingPage } from "#components/status-page";
 import * as $itunes from "#lib/api/platforms/itunes";
 import { encodeItunesId, parseItunesId } from "#lib/api/platforms/itunes-data";
+import type { PageAccent } from "#lib/page-accent";
 import { isSingleRelease, releaseFilters } from "#lib/release-type";
 import { AlbumPage, albumHead, loadAlbum } from "./-album";
 import { ArtistPage, artistHead, loadArtist } from "./-artist";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/$itunesId/")({
 
     switch (music.type) {
       case "artist":
-        return { type: "artist" as const, data: loadArtist(music) };
+        return page("artist", loadArtist(music));
 
       case "album":
         // a single is just its one track, so show that instead
@@ -38,10 +39,10 @@ export const Route = createFileRoute("/$itunesId/")({
           });
         }
 
-        return { type: "album" as const, data: loadAlbum(music) };
+        return page("album", loadAlbum(music));
 
       case "track":
-        return { type: "track" as const, data: loadTrack(music) };
+        return page("track", loadTrack(music));
     }
   },
 
@@ -60,6 +61,11 @@ export const Route = createFileRoute("/$itunesId/")({
 
   component: MusicPage,
 });
+
+// lifts the accent to the top, where usePageAccent looks for it
+function page<Type extends string, Data extends { accent: PageAccent }>(type: Type, data: Data) {
+  return { type, accent: data.accent, data };
+}
 
 function MusicPage() {
   const music = Route.useLoaderData();

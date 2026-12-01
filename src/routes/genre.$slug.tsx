@@ -12,6 +12,7 @@ import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import { siteName } from "#lib/constants";
 import { pageHead } from "#lib/head";
+import type { PageAccent } from "#lib/page-accent";
 import { genreLinks } from "#lib/platform-links";
 import { previewPlayback } from "#lib/playback";
 import { capitalizeWords } from "#lib/utils";
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/genre/$slug")({
 
     return {
       ...genre,
+      accent: { colors: { color: genre.style?.color } } satisfies PageAccent,
       wikipediaGenre: $wikipedia.getArticle({ kind: "genre", name: genre.genreName }).summary,
     };
   },
@@ -76,7 +78,6 @@ function RouteComponent() {
     <Layout
       title={genre.genreName}
       titleClassName="capitalize"
-      accentColor={genre.style?.color}
       leading={
         <>
           <div className="flex flex-wrap gap-3">
@@ -84,7 +85,6 @@ function RouteComponent() {
               playback={
                 genre.preview && { track: previewPlayback(genre.preview), note: "example track" }
               }
-              accentColor={genre.style?.color}
             />
             <PlatformLinks links={genreLinks(genre.links)} />
           </div>
