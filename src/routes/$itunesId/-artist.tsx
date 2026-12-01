@@ -73,9 +73,7 @@ export function loadArtist({
 
   const roughCollaborators = findCollaborators(artist, releases);
 
-  const wikipedia = $wikipedia.enrichWithGenres(
-    $wikipedia.getArtistByName({ data: artist.artistName }),
-  );
+  const wikipedia = $wikipedia.getArticle({ kind: "artist", name: artist.artistName });
 
   return {
     artist,

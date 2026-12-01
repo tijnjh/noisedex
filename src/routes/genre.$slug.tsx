@@ -31,7 +31,7 @@ export const Route = createFileRoute("/genre/$slug")({
 
     return {
       ...genre,
-      wikipediaGenre: $wikipedia.getGenreByName({ data: genre.genreName }).catch(() => null),
+      wikipediaGenre: $wikipedia.getArticle({ kind: "genre", name: genre.genreName }).summary,
     };
   },
   head: ({ loaderData, params }) =>
