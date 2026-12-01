@@ -34,9 +34,7 @@ dd {
   interpolate-size: allow-keywords;
 
   --surface-base: #ffffff;
-  --surface-hover: #f4f4f5;
   --surface-text: #27272a;
-  --surface-edge: #18181b1f;
   --surface-selected: #27272a;
   --surface-selected-hover: #3f3f46;
   --surface-selected-text: #fafafa;
@@ -45,9 +43,7 @@ dd {
 @media (prefers-color-scheme: dark) {
   :root {
     --surface-base: #27272a;
-    --surface-hover: #3f3f46;
     --surface-text: #fafafa;
-    --surface-edge: #ffffff24;
     --surface-selected: #e4e4e7;
     --surface-selected-hover: #ffffff;
     --surface-selected-text: #18181b;
