@@ -1,0 +1,6 @@
+// nitro merges this into the wrangler config that it generates for cloudflare builds
+{
+  "name": "noisedex",
+  // wrangler preview needs a previews block, even an empty one
+  "previews": {}
+}
