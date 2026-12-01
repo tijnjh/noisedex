@@ -7,7 +7,7 @@ import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { Skeleton } from "skullet/react";
 
-export interface PagePlayback {
+interface PagePlayback {
   track: PlaybackTrack;
   note?: string;
 }
