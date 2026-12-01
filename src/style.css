@@ -30,6 +30,11 @@ dd {
   @apply border-b border-zinc-950-50/10 py-2 text-right;
 }
 
+/* async content that renders nothing still leaves its skeleton wrapper, which would take a gap in flex stacks */
+[skullet-reveal]:has(> [skullet-pane]:only-child:empty) {
+  display: none;
+}
+
 :root {
   interpolate-size: allow-keywords;
 
