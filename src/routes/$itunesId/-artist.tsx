@@ -1,7 +1,6 @@
 import { AsyncContent } from "#components/async-content";
 import { ArtistChip } from "#components/artist-chips";
-import { Chip } from "#components/chip";
-import { GenreChip } from "#components/genre-chip";
+import { GenreList } from "#components/genre-list";
 import { ContentPane, Layout } from "#components/layout";
 import { MusicChip } from "#components/music-chip";
 import { PlayAction } from "#components/play-action";
@@ -10,23 +9,23 @@ import { SaveButton } from "#components/save-button";
 import { Section } from "#components/section";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
-import * as $itunes from "#lib/api/platforms/itunes";
-import { genreNameToSlug, type Genre } from "#lib/api/platforms/everynoise-data";
-import {
-  encodeItunesId,
-  getReleaseType,
-  releaseTypeLabels,
-  matchesReleaseFilter,
-  releaseFilters,
-} from "#lib/api/platforms/itunes-data";
+import type { Genre } from "#lib/api/platforms/everynoise-data";
+import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import type { WikipediaSummary } from "#lib/api/platforms/wikipedia";
-import { findCollaborators, firstCreditedIds, type Collaborator } from "#lib/collaborators";
+import { getCollaborators, type Collaborator } from "#lib/collaborators";
 import { siteName } from "#lib/constants";
 import { pageHead } from "#lib/head";
+import type { PageAccent } from "#lib/page-accent";
 import { artistLinks } from "#lib/platform-links";
 import { previewPlayback } from "#lib/playback";
 import { buildReleaseTimeline } from "#lib/release-timeline";
+import {
+  matchesReleaseFilter,
+  releaseFilterLabel,
+  releaseFilters,
+  releaseSubtitle,
+} from "#lib/release-type";
 import { getRouteApi } from "@tanstack/react-router";
 import { hapticTrigger } from "ios-haptics";
 import type { ResultAlbum, ResultMusicArtist, ResultMusicTrack } from "itunes-store-api";
@@ -36,8 +35,6 @@ import { useState } from "react";
 import { TextMorph } from "torph/react";
 
 const musicRoute = getRouteApi("/$itunesId/");
-
-const releaseFilterLabels = { All: "all", LPs: "LPs", EPs: "EPs", Singles: "singles" } as const;
 
 type ArtistData = ReturnType<typeof loadArtist>;
 
@@ -71,22 +68,12 @@ export function loadArtist({
     .getArtistByName({ data: artist.artistName })
     .catch(() => undefined);
 
-  const releases = [...albums, ...tracks];
-
-  const roughCollaborators = findCollaborators(artist, releases);
-
-  const wikipedia = $wikipedia.enrichWithGenres(
-    $wikipedia.getArtistByName({ data: artist.artistName }),
-  );
+  const wikipedia = $wikipedia.getArticle({ kind: "artist", name: artist.artistName });
 
   return {
     artist,
     albums,
-    roughCollaborators,
-    collaborators: $itunes.getArtistNames(firstCreditedIds(artist, releases)).then(
-      (names) => findCollaborators(artist, releases, names),
-      () => roughCollaborators,
-    ),
+    collaborators: getCollaborators(artist, [...albums, ...tracks]),
     wikipedia,
     // every source's genres in one list, everynoise first since it has colors and previews
     genres: Promise.all([everynoiseArtist, wikipedia.genres]).then(
@@ -104,7 +91,9 @@ export function loadArtist({
         return { colored, plain };
       },
     ),
-    accentColor: everynoiseArtist.then((artist) => artist?.style.color),
+    accent: {
+      colors: everynoiseArtist.then((artist) => ({ color: artist?.style.color })),
+    } satisfies PageAccent,
     playback: everynoiseArtist.then(
       (artist) =>
         artist?.preview && { track: previewPlayback(artist.preview), note: "example track" },
@@ -123,18 +112,15 @@ export function artistHead({ artist }: ArtistData) {
 export function ArtistPage({
   artist,
   albums,
-  roughCollaborators,
   collaborators,
   wikipedia,
   genres,
-  accentColor,
   playback,
 }: ArtistData) {
   return (
     <Layout
       title={artist.artistName}
       titleVt={`artist-${artist.artistId}`}
-      accentColor={accentColor}
       portrait={
         <AsyncContent promise={wikipedia.summary} sample={samplePortrait} label="Loading photo">
           {(article) => <Portrait article={article} />}
@@ -144,7 +130,7 @@ export function ArtistPage({
         <div className="flex flex-col gap-6 lg:mb-32">
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap gap-3">
-              <PlayAction playback={playback} accentColor={accentColor} />
+              <PlayAction playback={playback} />
               <SaveButton
                 entry={{ id: artist.artistId, kind: "artist", title: artist.artistName }}
               />
@@ -156,13 +142,13 @@ export function ArtistPage({
           <WikipediaDescription summary={wikipedia.summary} hideImage />
 
           <AsyncContent promise={genres} sample={sampleGenres} label="Loading artist genres">
-            {(genres) => <Genres genres={genres} />}
+            {(genres) => <GenreList title="genres" genres={genres.colored} names={genres.plain} />}
           </AsyncContent>
 
           <AsyncContent
             key={artist.artistId}
-            promise={collaborators}
-            sample={roughCollaborators}
+            promise={collaborators.resolved}
+            sample={collaborators.rough}
             label="Loading collaborators"
           >
             {(collaborators) => <Collaborators collaborators={collaborators} />}
@@ -199,30 +185,6 @@ function Portrait({ article }: { article: WikipediaSummary | null }) {
       decoding="async"
       className="size-30 object-cover object-[50%_25%] md:size-36"
     />
-  );
-}
-
-function Genres({ genres }: { genres: ArtistGenres }) {
-  if (!genres.colored.length && !genres.plain.length) return;
-
-  return (
-    <Section title="genres">
-      <div className="cool-grid">
-        {genres.colored.map((genre) => (
-          <GenreChip key={genre.genreName} genre={genre} />
-        ))}
-        {genres.plain.map((name) => (
-          <Chip
-            key={name}
-            className="capitalize"
-            to="/genre/$slug"
-            params={{ slug: genreNameToSlug(name) }}
-          >
-            {name}
-          </Chip>
-        ))}
-      </div>
-    </Section>
   );
 }
 
@@ -303,7 +265,7 @@ function Discography({ releases }: { releases: ResultAlbum[] }) {
               }
               className={filter === type ? "btn-inverse" : "btn"}
             >
-              {releaseFilterLabels[type]}
+              {releaseFilterLabel(type)}
             </button>
           ))}
         </div>
@@ -338,10 +300,4 @@ function Discography({ releases }: { releases: ResultAlbum[] }) {
       ))}
     </ContentPane>
   );
-}
-
-// "album · 12 tracks"
-function releaseSubtitle(release: ResultAlbum) {
-  const type = releaseTypeLabels[getReleaseType(release.collectionName)];
-  return `${type} · ${release.trackCount} ${release.trackCount === 1 ? "track" : "tracks"}`;
 }

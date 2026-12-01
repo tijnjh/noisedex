@@ -1,6 +1,7 @@
-import { AccentHead, usePageAccent } from "#components/accent-head";
+import { AccentHead } from "#components/accent-head";
 import { NowPlayingAudio } from "#components/now-playing-audio";
 import { NavigationSpinner } from "#components/navigation-spinner";
+import { usePageAccent } from "#hooks/use-page-accent";
 import { siteName } from "#lib/constants";
 import styleCss from "../style.css?url";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";

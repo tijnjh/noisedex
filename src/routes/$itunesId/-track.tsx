@@ -8,17 +8,14 @@ import { SaveButton } from "#components/save-button";
 import { ExplicitBadge, TrackRow } from "#components/track-row";
 import { usePopover } from "#components/popover";
 import * as $itunes from "#lib/api/platforms/itunes";
-import {
-  encodeItunesId,
-  getBigItunesArtwork,
-  isSingleRelease,
-} from "#lib/api/platforms/itunes-data";
+import { encodeItunesId, getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
 import { resolveArtistCredit } from "#lib/artist-credit";
-import { getArtworkColors } from "#lib/artwork-color";
 import { siteName } from "#lib/constants";
 import { absoluteUrl, musicHead } from "#lib/head";
+import { artworkAccent } from "#lib/page-accent";
 import { trackLinks } from "#lib/platform-links";
 import { itunesPlayback } from "#lib/playback";
+import { isSingleRelease } from "#lib/release-type";
 import { formatMillis, isoDuration } from "#lib/utils";
 import { Link } from "@tanstack/react-router";
 import type { ResultMusicTrack } from "itunes-store-api";
@@ -26,8 +23,6 @@ import type { ResultMusicTrack } from "itunes-store-api";
 type TrackData = ReturnType<typeof loadTrack>;
 
 export function loadTrack({ track }: { track: ResultMusicTrack }) {
-  const colors = getArtworkColors({ data: track.artworkUrl100 }).catch(() => undefined);
-
   return {
     track,
     artists: resolveArtistCredit(track.artistName, track.artistId),
@@ -39,9 +34,7 @@ export function loadTrack({ track }: { track: ResultMusicTrack }) {
       .getMusic(track.collectionId)
       .then((music) => (music?.type === "album" ? music.tracks : []))
       .catch(() => []),
-    accentColor: colors.then((c) => c?.accent),
-    backgroundColor: colors.then((c) => c?.background),
-    middleColor: colors.then((c) => c?.middle),
+    accent: artworkAccent(track.artworkUrl100),
   };
 }
 
@@ -71,7 +64,7 @@ export function trackHead({ track }: TrackData) {
   });
 }
 
-export function TrackPage({ track, artists, playback, albumTracks, accentColor }: TrackData) {
+export function TrackPage({ track, artists, playback, albumTracks }: TrackData) {
   // a single has no album page of its own, so its track page stands in for it
   const isSingle = isSingleRelease(track.collectionName, track.trackCount);
 
@@ -83,7 +76,6 @@ export function TrackPage({ track, artists, playback, albumTracks, accentColor }
     <Layout
       title={track.trackName}
       titleVt={isSingle ? `album-${track.collectionId}` : undefined}
-      accentColor={accentColor}
       artwork={{
         src: getBigItunesArtwork(track),
         alt: `${track.collectionName} album cover`,
@@ -95,7 +87,7 @@ export function TrackPage({ track, artists, playback, albumTracks, accentColor }
 
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap gap-3">
-              <PlayAction playback={playback} accentColor={accentColor} />
+              <PlayAction playback={playback} />
               <SaveButton
                 entry={{
                   id: track.trackId,

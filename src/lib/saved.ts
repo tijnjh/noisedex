@@ -1,18 +1,16 @@
 import { useAtom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
-export type SavedKind = "artist" | "album" | "track";
-
 export interface SavedEntry {
   id: number;
-  kind: SavedKind;
+  kind: "artist" | "album" | "track";
   title: string;
   subtitle?: string;
   artwork?: string;
   savedAt: number;
 }
 
-export const savedEntriesAtom = atomWithStorage<SavedEntry[]>("saved-for-later", [], undefined, {
+const savedEntriesAtom = atomWithStorage<SavedEntry[]>("saved-for-later", [], undefined, {
   getOnInit: true,
 });
 

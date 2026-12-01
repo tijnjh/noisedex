@@ -1,5 +1,10 @@
 import { usePopover } from "#components/popover";
-import { nowPlayingAtom, playOnHoverAtom, type PlaybackTrack } from "#lib/playback";
+import {
+  nowPlayingAtom,
+  playOnHoverAtom,
+  previewPlayback,
+  type PlaybackTrack,
+} from "#lib/playback";
 import { cn } from "cn";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode } from "react";
@@ -49,11 +54,16 @@ export function TrackCard({ track, note }: { track: PlaybackTrack; note?: string
 
 const sampleTrack: PlaybackTrack = { title: "A track title", artist: "An artist" };
 
+export interface HoverPlayAction {
+  props: HTMLAttributes<HTMLElement>;
+  popover: ReactNode;
+}
+
 // plays on hover (if enabled) or touch hold; a `popover` function only shows while playing
 export function useHoverPlayAction(
   load: () => PlaybackTrack | undefined | Promise<PlaybackTrack | undefined>,
   popover?: ReactNode | ((playing: PlaybackTrack) => ReactNode),
-): { props: HTMLAttributes<HTMLElement>; popover: ReactNode } {
+): HoverPlayAction {
   const playOnHover = useAtomValue(playOnHoverAtom);
   const setNowPlaying = useSetAtom(nowPlayingAtom);
   const [playing, setPlaying] = useState<PlaybackTrack>();
@@ -163,6 +173,13 @@ export function useHoverPlayAction(
   };
 
   return { props, popover: element };
+}
+
+// plays the example track of a genre or artist, and always shows its card
+export function useExampleTrackHover(preview: { title: string | null; url: string | null }) {
+  const track = previewPlayback(preview);
+
+  return useHoverPlayAction(() => track, <TrackCard track={track} />);
 }
 
 function PlayingPrefix({ loading, children }: { loading: boolean; children: ReactNode }) {

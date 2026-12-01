@@ -1,4 +1,5 @@
 import * as $itunes from "#lib/api/platforms/itunes";
+import { words } from "#lib/utils";
 
 export interface CreditedArtist {
   name: string;
@@ -7,11 +8,7 @@ export interface CreditedArtist {
 
 const creditSeparator = /\s*,\s*|\s+&\s+/;
 
-export const nameKey = (name: string) => {
-  const words = name.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-
-  return words.join(" ");
-};
+export const nameKey = (name: string) => words(name).join(" ");
 
 export const isJointCredit = (credit: string) => creditSeparator.test(credit);
 

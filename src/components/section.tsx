@@ -1,17 +1,8 @@
-import { cn } from "cn";
 import type { ReactNode } from "react";
 
-export function Section({
-  title,
-  className,
-  children,
-}: {
-  title: string;
-  className?: string;
-  children: ReactNode;
-}) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className={cn("flex flex-col gap-3", className)}>
+    <section className="flex flex-col gap-3">
       <h2 className="section-divider">{title}</h2>
       {children}
     </section>
