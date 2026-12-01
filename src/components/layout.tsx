@@ -66,7 +66,7 @@ export function Layout({
           <div
             data-scroll-restoration-id={scrollRegions.sidebar}
             onScroll={handleScroll}
-            className="flex w-full flex-col gap-6 pb-6 lg:min-h-0 lg:w-115 lg:scrollbar-gutter-stable lg:overflow-y-auto lg:pr-3 xl:w-172"
+            className="flex w-full flex-col gap-6 lg:min-h-0 lg:w-115 lg:scrollbar-gutter-stable lg:overflow-y-auto lg:pr-3 lg:pb-6 xl:w-172"
           >
             {artwork && (
               <img
