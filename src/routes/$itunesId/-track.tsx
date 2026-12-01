@@ -8,17 +8,14 @@ import { SaveButton } from "#components/save-button";
 import { ExplicitBadge, TrackRow } from "#components/track-row";
 import { usePopover } from "#components/popover";
 import * as $itunes from "#lib/api/platforms/itunes";
-import {
-  encodeItunesId,
-  getBigItunesArtwork,
-  isSingleRelease,
-} from "#lib/api/platforms/itunes-data";
+import { encodeItunesId, getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
 import { resolveArtistCredit } from "#lib/artist-credit";
 import { getArtworkColors } from "#lib/artwork-color";
 import { siteName } from "#lib/constants";
 import { absoluteUrl, musicHead } from "#lib/head";
 import { trackLinks } from "#lib/platform-links";
 import { itunesPlayback } from "#lib/playback";
+import { isSingleRelease } from "#lib/release-type";
 import { formatMillis, isoDuration } from "#lib/utils";
 import { Link } from "@tanstack/react-router";
 import type { ResultMusicTrack } from "itunes-store-api";

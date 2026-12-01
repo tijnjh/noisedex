@@ -1,11 +1,7 @@
 import { LoadingPage } from "#components/status-page";
 import * as $itunes from "#lib/api/platforms/itunes";
-import {
-  encodeItunesId,
-  isSingleRelease,
-  parseItunesId,
-  releaseFilters,
-} from "#lib/api/platforms/itunes-data";
+import { encodeItunesId, parseItunesId } from "#lib/api/platforms/itunes-data";
+import { isSingleRelease, releaseFilters } from "#lib/release-type";
 import { AlbumPage, albumHead, loadAlbum } from "./-album";
 import { ArtistPage, artistHead, loadArtist } from "./-artist";
 import { TrackPage, trackHead, loadTrack } from "./-track";

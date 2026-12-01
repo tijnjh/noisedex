@@ -12,13 +12,7 @@ import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
 import * as $itunes from "#lib/api/platforms/itunes";
 import { genreNameToSlug, type Genre } from "#lib/api/platforms/everynoise-data";
-import {
-  encodeItunesId,
-  getReleaseType,
-  releaseTypeLabels,
-  matchesReleaseFilter,
-  releaseFilters,
-} from "#lib/api/platforms/itunes-data";
+import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import type { WikipediaSummary } from "#lib/api/platforms/wikipedia";
 import { findCollaborators, firstCreditedIds, type Collaborator } from "#lib/collaborators";
@@ -27,6 +21,12 @@ import { pageHead } from "#lib/head";
 import { artistLinks } from "#lib/platform-links";
 import { previewPlayback } from "#lib/playback";
 import { buildReleaseTimeline } from "#lib/release-timeline";
+import {
+  matchesReleaseFilter,
+  releaseFilterLabel,
+  releaseFilters,
+  releaseSubtitle,
+} from "#lib/release-type";
 import { getRouteApi } from "@tanstack/react-router";
 import { hapticTrigger } from "ios-haptics";
 import type { ResultAlbum, ResultMusicArtist, ResultMusicTrack } from "itunes-store-api";
@@ -36,8 +36,6 @@ import { useState } from "react";
 import { TextMorph } from "torph/react";
 
 const musicRoute = getRouteApi("/$itunesId/");
-
-const releaseFilterLabels = { All: "all", LPs: "LPs", EPs: "EPs", Singles: "singles" } as const;
 
 type ArtistData = ReturnType<typeof loadArtist>;
 
@@ -303,7 +301,7 @@ function Discography({ releases }: { releases: ResultAlbum[] }) {
               }
               className={filter === type ? "btn-inverse" : "btn"}
             >
-              {releaseFilterLabels[type]}
+              {releaseFilterLabel(type)}
             </button>
           ))}
         </div>
@@ -338,10 +336,4 @@ function Discography({ releases }: { releases: ResultAlbum[] }) {
       ))}
     </ContentPane>
   );
-}
-
-// "album · 12 tracks"
-function releaseSubtitle(release: ResultAlbum) {
-  const type = releaseTypeLabels[getReleaseType(release.collectionName)];
-  return `${type} · ${release.trackCount} ${release.trackCount === 1 ? "track" : "tracks"}`;
 }
