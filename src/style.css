@@ -392,17 +392,15 @@ button,
   }
 
   & > [data-text] {
+    /* until measured the vars are unset, so height falls back to auto with the line clamp */
+    height: min(4lh, var(--narrow-height));
     overflow: hidden;
     box-sizing: content-box;
     transition: var(--transition);
   }
 
-  /* interpolate-size on :root lets this animate to and from auto */
-  &[data-overflows]:not([data-open]) > [data-text] {
-    height: 4lh;
-  }
-
-  &[data-has-image] > [data-text] {
+  &[data-has-image] > [data-text],
+  &[data-has-image] [data-measure="narrow"] {
     padding-left: calc(var(--thumb-width) + var(--gap));
   }
 
@@ -412,6 +410,10 @@ button,
     & > img {
       width: 100%;
       height: var(--banner);
+    }
+
+    & > [data-text] {
+      height: var(--full-height);
     }
 
     &[data-has-image] > [data-text] {
