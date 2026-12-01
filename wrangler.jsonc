@@ -3,7 +3,7 @@
   "name": "noisedex",
   // the same runtime as production. nitro turns node compat v2 off unless this asks for it,
   // and the artwork colors need its punycode module
-  "compatibility_flags": ["nodejs_compat", "nodejs_compat_v2"],
+  "compatibility_flags": ["nodejs_compat_v2"],
   // wrangler preview needs a previews block
   "previews": {
     "vars": { "CANONICAL_HOST": "" },
