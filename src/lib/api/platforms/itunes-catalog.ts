@@ -1,3 +1,4 @@
+import { words } from "#lib/utils";
 import { trimItunesCollectionPostfix } from "./itunes-data";
 import {
   lookup,
@@ -179,8 +180,6 @@ export async function searchMusic(term: string, country: StoreCountry) {
     return termWords.length > 0 && termWords.every((word) => textWords.includes(word));
   }
 }
-
-const words = (text: string): string[] => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 
 async function lookupAlbums(ids: number[], country: StoreCountry, limit?: number) {
   if (!ids.length) return [];
