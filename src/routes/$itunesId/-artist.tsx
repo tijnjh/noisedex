@@ -10,12 +10,11 @@ import { SaveButton } from "#components/save-button";
 import { Section } from "#components/section";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
-import * as $itunes from "#lib/api/platforms/itunes";
 import { genreNameToSlug, type Genre } from "#lib/api/platforms/everynoise-data";
 import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import type { WikipediaSummary } from "#lib/api/platforms/wikipedia";
-import { findCollaborators, firstCreditedIds, type Collaborator } from "#lib/collaborators";
+import { getCollaborators, type Collaborator } from "#lib/collaborators";
 import { siteName } from "#lib/constants";
 import { pageHead } from "#lib/head";
 import { artistLinks } from "#lib/platform-links";
@@ -69,20 +68,12 @@ export function loadArtist({
     .getArtistByName({ data: artist.artistName })
     .catch(() => undefined);
 
-  const releases = [...albums, ...tracks];
-
-  const roughCollaborators = findCollaborators(artist, releases);
-
   const wikipedia = $wikipedia.getArticle({ kind: "artist", name: artist.artistName });
 
   return {
     artist,
     albums,
-    roughCollaborators,
-    collaborators: $itunes.getArtistNames(firstCreditedIds(artist, releases)).then(
-      (names) => findCollaborators(artist, releases, names),
-      () => roughCollaborators,
-    ),
+    collaborators: getCollaborators(artist, [...albums, ...tracks]),
     wikipedia,
     // every source's genres in one list, everynoise first since it has colors and previews
     genres: Promise.all([everynoiseArtist, wikipedia.genres]).then(
@@ -119,7 +110,6 @@ export function artistHead({ artist }: ArtistData) {
 export function ArtistPage({
   artist,
   albums,
-  roughCollaborators,
   collaborators,
   wikipedia,
   genres,
@@ -157,8 +147,8 @@ export function ArtistPage({
 
           <AsyncContent
             key={artist.artistId}
-            promise={collaborators}
-            sample={roughCollaborators}
+            promise={collaborators.resolved}
+            sample={collaborators.rough}
             label="Loading collaborators"
           >
             {(collaborators) => <Collaborators collaborators={collaborators} />}
