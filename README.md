@@ -1,6 +1,6 @@
 # noisedex
 
-music explorer client thingy
+music discovery client
 
 a genre-centric music discovery platform, that unifies data from multiple sources
 
@@ -12,13 +12,13 @@ NOT VIBECODED -- 100% human slop
 
 ## data sources
 
-- [every noise at once](https://everynoise.com), via [everynoise-json](https://github.com/tijnjh/everynoise-json) on jsdelivr - genres, related genres, artist mappings and previews
-- [itunes](https://www.apple.com/itunes/) — search, artist discographies, albums, tracks, artwork and audio previews
-- [spotify](https://open.spotify.com) - artist lookup and metadata
-- [wikipedia](https://en.wikipedia.org) - artist and album descriptions, genre context
-- [the needle drop](https://theneedledrop.com) - review links from a locally stored index
+- [every noise at once](https://everynoise.com), through [everynoise-json](https://github.com/tijnjh/everynoise-json) on jsdelivr: genres, related genres, artist mappings and previews
+- [itunes](https://www.apple.com/itunes/): search, artist discographies, albums, tracks, artwork and audio previews
+- [spotify](https://open.spotify.com): artist lookup and metadata
+- [wikipedia](https://en.wikipedia.org): artist and album descriptions, and genre context
+- [the needle drop](https://theneedledrop.com): review links from a local index
 
-last.fm, bandcamp, AOTY and RYM are linked, not data sources
+noisedex links to last.fm, bandcamp, AOTY and RYM, but gets no data from them
 
 ## stack
 
@@ -31,12 +31,18 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check` checks formatting, lint and types `pnpm build` builds for production;
-`node .output/server/index.mjs` starts the server.
+- `pnpm check` checks the formatting, lint and types
+- `pnpm build` builds for production
+- `node .output/server/index.mjs` starts the server
 
 ## itunes proxy
 
-if itunes starts answering your server with `Forbidden` (it blocks some datacenter ips), deploy this script somewhere it isn't blocked and point `ITUNES_PROXY` at it, e.g. `ITUNES_PROXY=https://your-proxy-domain.com`. unset, itunes is called directly
+itunes blocks some datacenter IPs. if itunes answers your server with `Forbidden`:
+
+1. deploy the script below on a server that itunes does not block
+2. set `ITUNES_PROXY` to the URL of that server, for example `ITUNES_PROXY=https://your-proxy-domain.com`
+
+if `ITUNES_PROXY` is not set, the server calls itunes directly
 
 ```js
 // server.mjs - forwards /lookup and /search to itunes.apple.com

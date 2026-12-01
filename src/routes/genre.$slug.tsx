@@ -3,7 +3,7 @@ import { GenreChip } from "#components/genre-chip";
 import { ContentPane, Layout } from "#components/layout";
 import { PlatformLinks } from "#components/platform-links";
 import { PlayAction } from "#components/play-action";
-import { TrackCard, useHoverPlayAction } from "#components/play-button";
+import { useExampleTrackHover } from "#components/play-button";
 import { StatusPage } from "#components/status-page";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
@@ -12,10 +12,11 @@ import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import { siteName } from "#lib/constants";
 import { pageHead } from "#lib/head";
+import type { PageAccent } from "#lib/page-accent";
 import { genreLinks } from "#lib/platform-links";
 import { previewPlayback } from "#lib/playback";
 import { capitalizeWords } from "#lib/utils";
-import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { createFileRoute, linkOptions, notFound, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/genre/$slug")({
   loader: async ({ params }) => {
@@ -31,7 +32,8 @@ export const Route = createFileRoute("/genre/$slug")({
 
     return {
       ...genre,
-      wikipediaGenre: $wikipedia.getGenreByName({ data: genre.genreName }).catch(() => null),
+      accent: { colors: { color: genre.style?.color } } satisfies PageAccent,
+      wikipediaGenre: $wikipedia.getArticle({ kind: "genre", name: genre.genreName }).summary,
     };
   },
   head: ({ loaderData, params }) =>
@@ -76,7 +78,6 @@ function RouteComponent() {
     <Layout
       title={genre.genreName}
       titleClassName="capitalize"
-      accentColor={genre.style?.color}
       leading={
         <>
           <div className="flex flex-wrap gap-3">
@@ -84,7 +85,6 @@ function RouteComponent() {
               playback={
                 genre.preview && { track: previewPlayback(genre.preview), note: "example track" }
               }
-              accentColor={genre.style?.color}
             />
             <PlatformLinks links={genreLinks(genre.links)} />
           </div>
@@ -116,39 +116,18 @@ function RouteComponent() {
 }
 
 function ArtistChip({ artist }: { artist: Artist }) {
-  const track = previewPlayback(artist.preview);
-  const hover = useHoverPlayAction(() => track, <TrackCard track={track} />);
-
-  if (artist.itunesId) {
-    return (
-      <>
-        <Chip
-          containerProps={hover.props}
-          color={artist.style.color}
-          to="/$itunesId"
-          params={{ itunesId: encodeItunesId(artist.itunesId) }}
-        >
-          {artist.artistName}
-        </Chip>
-
-        {hover.popover}
-      </>
-    );
-  }
+  const hover = useExampleTrackHover(artist.preview);
 
   return (
-    <>
-      <Chip
-        containerProps={hover.props}
-        color={artist.style.color}
-        // not matched to itunes yet, so jump to the top search result
-        to="/search"
-        search={{ q: artist.artistName, lucky: true }}
-      >
-        {artist.artistName}
-      </Chip>
-
-      {hover.popover}
-    </>
+    <Chip
+      hover={hover}
+      color={artist.style.color}
+      {...(artist.itunesId
+        ? linkOptions({ to: "/$itunesId", params: { itunesId: encodeItunesId(artist.itunesId) } })
+        : // not matched to itunes yet, so jump to the top search result
+          linkOptions({ to: "/search", search: { q: artist.artistName, lucky: true } }))}
+    >
+      {artist.artistName}
+    </Chip>
   );
 }

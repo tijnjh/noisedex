@@ -1,13 +1,14 @@
 import { upstreamFailureHeader } from "#lib/constants";
-import { throttleCrawler } from "#lib/crawler-throttle.server";
+import { throttleCrawler } from "#lib/crawlers.server";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 
 export default createServerEntry({
   async fetch(request, options) {
     const url = new URL(request.url);
-    const host = process.env.CANONICAL_HOST || "noisedex.com";
+    // an empty CANONICAL_HOST turns the redirect off, so previews stay on their own url
+    const host = process.env.CANONICAL_HOST ?? "noisedex.com";
 
-    if (!import.meta.env.DEV && url.host !== host) {
+    if (!import.meta.env.DEV && host && url.host !== host) {
       return new Response(null, {
         status: 307,
         headers: {
@@ -17,11 +18,8 @@ export default createServerEntry({
       });
     }
 
-    // robots.txt and sitemaps are cheap, and crawlers need them to learn the crawl delay
-    if (!/^\/(robots\.txt|sitemap)/.test(url.pathname)) {
-      const throttled = throttleCrawler(request);
-      if (throttled) return throttled;
-    }
+    const throttled = throttleCrawler(request);
+    if (throttled) return throttled;
 
     const response = await handler.fetch(request, options);
     if (!response.headers.has(upstreamFailureHeader)) return response;

@@ -1,30 +1,8 @@
 // itunes marks singles and EPs with a suffix on the collection name
-const releaseSuffix = / - (Single|EP)$/i;
-
-export function getReleaseType(collectionName: string) {
-  const suffix = collectionName.match(releaseSuffix)?.[1].toLowerCase();
-  if (suffix === "single") return "Single";
-  if (suffix === "ep") return "EP";
-  return "LP";
-}
-
-export const releaseTypeLabels = { LP: "album", EP: "EP", Single: "single" } as const;
+export const releaseSuffix = / - (Single|EP)$/i;
 
 export function trimItunesCollectionPostfix(collectionName: string) {
   return collectionName.replace(releaseSuffix, "");
-}
-
-export function isSingleRelease(collectionName: string, trackCount: number) {
-  return getReleaseType(collectionName) === "Single" && trackCount === 1;
-}
-
-export const releaseFilters = ["All", "LPs", "EPs", "Singles"] as const;
-
-export function matchesReleaseFilter(
-  collectionName: string,
-  filter: (typeof releaseFilters)[number],
-) {
-  return filter === "All" || `${getReleaseType(collectionName)}s` === filter;
 }
 
 export function getBigItunesArtwork({ artworkUrl100 }: { artworkUrl100: string }) {

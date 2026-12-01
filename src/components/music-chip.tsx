@@ -21,29 +21,25 @@ export function MusicChip({
   );
 
   return (
-    <>
-      <Chip
-        containerProps={hover.props}
-        artwork={music.artworkUrl60}
-        vt={
-          track
-            ? undefined
-            : {
-                title: `album-${music.collectionId}`,
-                img: `album-artwork-${music.collectionId}`,
-              }
-        }
-        subtitle={subtitle}
-        to="/$itunesId"
-        params={{
-          itunesId: encodeItunesId(track?.trackId ?? music.collectionId),
-        }}
-      >
-        {title}
-      </Chip>
-
-      {hover.popover}
-    </>
+    <Chip
+      hover={hover}
+      artwork={music.artworkUrl60}
+      vt={
+        track
+          ? undefined
+          : {
+              title: `album-${music.collectionId}`,
+              img: `album-artwork-${music.collectionId}`,
+            }
+      }
+      subtitle={subtitle}
+      to="/$itunesId"
+      params={{
+        itunesId: encodeItunesId(track?.trackId ?? music.collectionId),
+      }}
+    >
+      {title}
+    </Chip>
   );
 }
 

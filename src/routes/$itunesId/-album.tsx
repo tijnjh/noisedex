@@ -10,9 +10,9 @@ import * as $fantano from "#lib/api/platforms/fantano";
 import { encodeItunesId, getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import { resolveArtistCredit } from "#lib/artist-credit";
-import { getArtworkColors } from "#lib/artwork-color";
 import { siteName } from "#lib/constants";
 import { musicHead } from "#lib/head";
+import { artworkAccent } from "#lib/page-accent";
 import { albumLinks } from "#lib/platform-links";
 import { itunesPlayback } from "#lib/playback";
 import { isoDuration } from "#lib/utils";
@@ -24,7 +24,6 @@ type AlbumData = ReturnType<typeof loadAlbum>;
 // unawaited promises stream in after the page
 export function loadAlbum({ album, tracks }: { album: ResultAlbum; tracks: ResultMusicTrack[] }) {
   const { collectionName, artistName } = album;
-  const colors = getArtworkColors({ data: album.artworkUrl100 }).catch(() => undefined);
 
   return {
     album,
@@ -34,12 +33,8 @@ export function loadAlbum({ album, tracks }: { album: ResultAlbum; tracks: Resul
     playback: tracks[0]?.previewUrl
       ? { track: itunesPlayback(tracks[0]), note: "track 1" }
       : undefined,
-    wikipedia: $wikipedia.enrichWithGenres(
-      $wikipedia.getAlbumByName({ data: { album: collectionName, artist: artistName } }),
-    ),
-    accentColor: colors.then((c) => c?.accent),
-    backgroundColor: colors.then((c) => c?.background),
-    middleColor: colors.then((c) => c?.middle),
+    wikipedia: $wikipedia.getArticle({ kind: "album", name: collectionName, artist: artistName }),
+    accent: artworkAccent(album.artworkUrl100),
     fantanoReview: $fantano.getReview({ data: { album: collectionName, artist: artistName } }),
   };
 }
@@ -77,14 +72,12 @@ export function AlbumPage({
   tracks,
   playback,
   wikipedia,
-  accentColor,
   fantanoReview,
 }: AlbumData) {
   return (
     <Layout
       title={album.collectionName}
       titleVt={`album-${album.collectionId}`}
-      accentColor={accentColor}
       artwork={{
         src: getBigItunesArtwork(album),
         alt: `${album.collectionName} album cover`,
@@ -100,7 +93,7 @@ export function AlbumPage({
 
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap gap-3">
-              <PlayAction playback={playback} accentColor={accentColor} />
+              <PlayAction playback={playback} />
               <SaveButton
                 entry={{
                   id: album.collectionId,
