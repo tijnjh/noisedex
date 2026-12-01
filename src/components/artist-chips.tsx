@@ -2,6 +2,7 @@ import { AsyncContent } from "#components/async-content";
 import { Chip } from "#components/chip";
 import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import { splitArtistCredit, type CreditedArtist } from "#lib/artist-credit";
+import { linkOptions } from "@tanstack/react-router";
 
 export function ArtistChip({
   name,
@@ -12,23 +13,14 @@ export function ArtistChip({
   vt?: string;
   releases?: number;
 }) {
-  const note = releases && releases > 1 ? `×${releases}` : undefined;
-
-  if (artistId) {
-    return (
-      <Chip
-        to="/$itunesId"
-        params={{ itunesId: encodeItunesId(artistId) }}
-        vt={vt ? { title: vt } : undefined}
-        note={note}
-      >
-        {name}
-      </Chip>
-    );
-  }
-
   return (
-    <Chip to="/search" search={{ q: name, lucky: true }} note={note}>
+    <Chip
+      vt={vt ? { title: vt } : undefined}
+      note={releases && releases > 1 ? `×${releases}` : undefined}
+      {...(artistId
+        ? linkOptions({ to: "/$itunesId", params: { itunesId: encodeItunesId(artistId) } })
+        : linkOptions({ to: "/search", search: { q: name, lucky: true } }))}
+    >
       {name}
     </Chip>
   );

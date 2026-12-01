@@ -1,7 +1,6 @@
 import { AsyncContent } from "#components/async-content";
 import { ArtistChip } from "#components/artist-chips";
-import { Chip } from "#components/chip";
-import { GenreChip } from "#components/genre-chip";
+import { GenreList } from "#components/genre-list";
 import { ContentPane, Layout } from "#components/layout";
 import { MusicChip } from "#components/music-chip";
 import { PlayAction } from "#components/play-action";
@@ -10,7 +9,7 @@ import { SaveButton } from "#components/save-button";
 import { Section } from "#components/section";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
-import { genreNameToSlug, type Genre } from "#lib/api/platforms/everynoise-data";
+import type { Genre } from "#lib/api/platforms/everynoise-data";
 import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import type { WikipediaSummary } from "#lib/api/platforms/wikipedia";
@@ -143,7 +142,7 @@ export function ArtistPage({
           <WikipediaDescription summary={wikipedia.summary} hideImage />
 
           <AsyncContent promise={genres} sample={sampleGenres} label="Loading artist genres">
-            {(genres) => <Genres genres={genres} />}
+            {(genres) => <GenreList title="genres" genres={genres.colored} names={genres.plain} />}
           </AsyncContent>
 
           <AsyncContent
@@ -186,30 +185,6 @@ function Portrait({ article }: { article: WikipediaSummary | null }) {
       decoding="async"
       className="size-30 object-cover object-[50%_25%] md:size-36"
     />
-  );
-}
-
-function Genres({ genres }: { genres: ArtistGenres }) {
-  if (!genres.colored.length && !genres.plain.length) return;
-
-  return (
-    <Section title="genres">
-      <div className="cool-grid">
-        {genres.colored.map((genre) => (
-          <GenreChip key={genre.genreName} genre={genre} />
-        ))}
-        {genres.plain.map((name) => (
-          <Chip
-            key={name}
-            className="capitalize"
-            to="/genre/$slug"
-            params={{ slug: genreNameToSlug(name) }}
-          >
-            {name}
-          </Chip>
-        ))}
-      </div>
-    </Section>
   );
 }
 

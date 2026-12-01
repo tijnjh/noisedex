@@ -12,3 +12,5 @@ export function formatMillis(millis: number): string {
 export function isoDuration(millis: number) {
   return Number.isFinite(millis) ? `PT${Math.round(millis / 1000)}S` : undefined;
 }
+
+export const words = (text: string): string[] => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
