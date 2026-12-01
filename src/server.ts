@@ -1,5 +1,5 @@
 import { upstreamFailureHeader } from "#lib/constants";
-import { throttleCrawler } from "#lib/crawler-throttle.server";
+import { throttleCrawler } from "#lib/crawlers.server";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 
 export default createServerEntry({
@@ -17,11 +17,8 @@ export default createServerEntry({
       });
     }
 
-    // robots.txt and sitemaps are cheap, and crawlers need them to learn the crawl delay
-    if (!/^\/(robots\.txt|sitemap)/.test(url.pathname)) {
-      const throttled = throttleCrawler(request);
-      if (throttled) return throttled;
-    }
+    const throttled = throttleCrawler(request);
+    if (throttled) return throttled;
 
     const response = await handler.fetch(request, options);
     if (!response.headers.has(upstreamFailureHeader)) return response;

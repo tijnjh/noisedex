@@ -1,0 +1,41 @@
+import { siteUrl } from "./constants";
+
+const crawlDelaySeconds = 20;
+
+const slowCrawlers = ["ClaudeBot", "anthropic-ai", "SemrushBot", "AhrefsBot"];
+
+const slowCrawler = new RegExp(slowCrawlers.join("|"), "i");
+
+// robots.txt and sitemaps are cheap, and crawlers need them to learn the crawl delay
+const unthrottledPath = /^\/(robots\.txt|sitemap)/;
+
+// a crawler with its own group ignores the * group, so each one repeats the rules
+export const robotsTxt = `${[
+  `User-agent: *\nAllow: /`,
+  ...slowCrawlers.map(
+    (crawler) => `User-agent: ${crawler}\nAllow: /\nCrawl-delay: ${crawlDelaySeconds}`,
+  ),
+  `Sitemap: ${siteUrl}/sitemap.xml`,
+].join("\n\n")}\n`;
+
+const lastRender = new Map<string, number>();
+
+// returns a 429 when a slow crawler comes back before its crawl delay ends
+export function throttleCrawler(request: Request) {
+  if (unthrottledPath.test(new URL(request.url).pathname)) return;
+
+  const crawler = request.headers.get("user-agent")?.match(slowCrawler)?.[0]?.toLowerCase();
+  if (!crawler) return;
+
+  const now = Date.now();
+  const wait = (lastRender.get(crawler) ?? 0) + crawlDelaySeconds * 1000 - now;
+
+  if (wait > 0) {
+    return new Response("Too Many Requests", {
+      status: 429,
+      headers: { "Retry-After": String(Math.ceil(wait / 1000)), "Cache-Control": "no-store" },
+    });
+  }
+
+  lastRender.set(crawler, now);
+}
