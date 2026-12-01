@@ -34,9 +34,7 @@ export function loadAlbum({ album, tracks }: { album: ResultAlbum; tracks: Resul
     playback: tracks[0]?.previewUrl
       ? { track: itunesPlayback(tracks[0]), note: "track 1" }
       : undefined,
-    wikipedia: $wikipedia.enrichWithGenres(
-      $wikipedia.getAlbumByName({ data: { album: collectionName, artist: artistName } }),
-    ),
+    wikipedia: $wikipedia.getArticle({ kind: "album", name: collectionName, artist: artistName }),
     accentColor: colors.then((c) => c?.accent),
     backgroundColor: colors.then((c) => c?.background),
     middleColor: colors.then((c) => c?.middle),

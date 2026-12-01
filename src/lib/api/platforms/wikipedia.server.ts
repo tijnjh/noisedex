@@ -2,7 +2,7 @@ import { cached, day } from "../../cache.server";
 import { trimItunesCollectionPostfix } from "./itunes-data";
 import wtf from "wtf_wikipedia";
 
-type Subject =
+export type Subject =
   | { kind: "artist"; name: string }
   | { kind: "genre"; name: string }
   | { kind: "album"; name: string; artist: string };
