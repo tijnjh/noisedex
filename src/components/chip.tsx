@@ -1,6 +1,7 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { cn } from "cn";
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ReactNode } from "react";
+import type { HoverPlayAction } from "./play-button";
 
 export function Chip({
   children,
@@ -11,7 +12,7 @@ export function Chip({
   color,
   className,
   vt,
-  containerProps,
+  hover,
   ...props
 }: LinkProps & {
   children?: string;
@@ -23,50 +24,57 @@ export function Chip({
   className?: string;
   // view transition names
   vt?: { img?: string; title?: string };
-  containerProps?: HTMLAttributes<HTMLElement>;
+  // plays on hover or touch hold
+  hover?: HoverPlayAction;
 }) {
   return (
-    <div
-      {...containerProps}
-      className={cn("flex items-center truncate", subtitle ? "h-12" : "h-control")}
-    >
-      {artwork && (
-        <img
-          style={{ viewTransitionName: vt?.img }}
-          className={cn("aspect-square", subtitle ? "size-12" : "size-control")}
-          src={artwork}
-          loading="lazy"
-          decoding="async"
-          alt=""
-        />
-      )}
-
-      <Link
-        {...props}
-        draggable={false}
-        className={cn("btn min-w-0 grow px-0", subtitle && "h-full", className)}
+    <>
+      <div
+        {...hover?.props}
+        className={cn("flex items-center truncate", subtitle ? "h-12" : "h-control")}
       >
-        {color && <div className="-mr-2 ml-3 size-2 shrink-0" style={{ backgroundColor: color }} />}
+        {artwork && (
+          <img
+            style={{ viewTransitionName: vt?.img }}
+            className={cn("aspect-square", subtitle ? "size-12" : "size-control")}
+            src={artwork}
+            loading="lazy"
+            decoding="async"
+            alt=""
+          />
+        )}
 
-        {subtitle ? (
-          <span className="flex min-w-0 flex-col px-3 leading-tight">
-            <span style={{ viewTransitionName: vt?.title }} className="truncate">
+        <Link
+          {...props}
+          draggable={false}
+          className={cn("btn min-w-0 grow px-0", subtitle && "h-full", className)}
+        >
+          {color && (
+            <div className="-mr-2 ml-3 size-2 shrink-0" style={{ backgroundColor: color }} />
+          )}
+
+          {subtitle ? (
+            <span className="flex min-w-0 flex-col px-3 leading-tight">
+              <span style={{ viewTransitionName: vt?.title }} className="truncate">
+                {children}
+              </span>
+              <span className="truncate text-sm opacity-60">{subtitle}</span>
+            </span>
+          ) : (
+            <span style={{ viewTransitionName: vt?.title }} className="truncate px-3">
               {children}
             </span>
-            <span className="truncate text-sm opacity-60">{subtitle}</span>
-          </span>
-        ) : (
-          <span style={{ viewTransitionName: vt?.title }} className="truncate px-3">
-            {children}
-          </span>
-        )}
+          )}
 
-        {note && (
-          <span className="-ml-1.5 shrink-0 pr-3 text-sm tabular-nums opacity-50">{note}</span>
-        )}
-      </Link>
+          {note && (
+            <span className="-ml-1.5 shrink-0 pr-3 text-sm tabular-nums opacity-50">{note}</span>
+          )}
+        </Link>
 
-      {trailing}
-    </div>
+        {trailing}
+      </div>
+
+      {hover?.popover}
+    </>
   );
 }
