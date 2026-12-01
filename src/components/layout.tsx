@@ -1,5 +1,5 @@
 import { Header } from "#components/header";
-import { useResolved } from "#hooks/use-resolved";
+import { usePageAccent } from "#hooks/use-page-accent";
 import { scrollRegions } from "#lib/scroll-regions";
 import { cn } from "cn";
 import * as m from "motion/react-m";
@@ -9,7 +9,6 @@ export function Layout({
   title,
   titleClassName,
   titleVt,
-  accentColor,
   children,
   artwork,
   portrait,
@@ -20,7 +19,6 @@ export function Layout({
   titleClassName?: string;
   // view transition name of the title in the header
   titleVt?: string;
-  accentColor?: string | Promise<string | undefined>;
   // one full-size pane
   children?: ReactNode;
   // or without children, a sidebar (artwork, title, `leading`) next to a `trailing` content pane
@@ -30,7 +28,7 @@ export function Layout({
   leading?: ReactNode;
   trailing?: ReactNode;
 }) {
-  const color = useResolved(accentColor).value;
+  const { color } = usePageAccent();
 
   // once the big title scrolls out of view, it moves into the header
   const [atTop, setAtTop] = useState(true);

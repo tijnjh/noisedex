@@ -17,6 +17,7 @@ import type { WikipediaSummary } from "#lib/api/platforms/wikipedia";
 import { getCollaborators, type Collaborator } from "#lib/collaborators";
 import { siteName } from "#lib/constants";
 import { pageHead } from "#lib/head";
+import type { PageAccent } from "#lib/page-accent";
 import { artistLinks } from "#lib/platform-links";
 import { previewPlayback } from "#lib/playback";
 import { buildReleaseTimeline } from "#lib/release-timeline";
@@ -91,7 +92,9 @@ export function loadArtist({
         return { colored, plain };
       },
     ),
-    accentColor: everynoiseArtist.then((artist) => artist?.style.color),
+    accent: {
+      colors: everynoiseArtist.then((artist) => ({ color: artist?.style.color })),
+    } satisfies PageAccent,
     playback: everynoiseArtist.then(
       (artist) =>
         artist?.preview && { track: previewPlayback(artist.preview), note: "example track" },
@@ -113,14 +116,12 @@ export function ArtistPage({
   collaborators,
   wikipedia,
   genres,
-  accentColor,
   playback,
 }: ArtistData) {
   return (
     <Layout
       title={artist.artistName}
       titleVt={`artist-${artist.artistId}`}
-      accentColor={accentColor}
       portrait={
         <AsyncContent promise={wikipedia.summary} sample={samplePortrait} label="Loading photo">
           {(article) => <Portrait article={article} />}
@@ -130,7 +131,7 @@ export function ArtistPage({
         <div className="flex flex-col gap-6 lg:mb-32">
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap gap-3">
-              <PlayAction playback={playback} accentColor={accentColor} />
+              <PlayAction playback={playback} />
               <SaveButton
                 entry={{ id: artist.artistId, kind: "artist", title: artist.artistName }}
               />

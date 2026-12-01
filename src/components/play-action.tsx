@@ -1,5 +1,6 @@
 import { PlayButton, TrackCard } from "#components/play-button";
 import { usePopover } from "#components/popover";
+import { usePageAccent } from "#hooks/use-page-accent";
 import { useResolved } from "#hooks/use-resolved";
 import type { PlaybackTrack } from "#lib/playback";
 import { AnimatePresence } from "motion/react";
@@ -13,13 +14,11 @@ export interface PagePlayback {
 
 export function PlayAction({
   playback,
-  accentColor,
 }: {
   playback?: PagePlayback | Promise<PagePlayback | undefined>;
-  accentColor?: string | Promise<string | undefined>;
 }) {
   const resolved = useResolved(playback);
-  const color = useResolved(accentColor).value;
+  const { color } = usePageAccent();
 
   const track = resolved.value?.track ?? {};
   const { props, popover } = usePopover(<TrackCard track={track} note={resolved.value?.note} />);
