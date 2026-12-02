@@ -8,18 +8,6 @@ const legacyMusicPath = /^\/(?:artist|album|track)\/([\w-]{1,8})\/?$/;
 export default createServerEntry({
   async fetch(request, options) {
     const url = new URL(request.url);
-    // an empty CANONICAL_HOST turns the redirect off, so previews stay on their own url
-    const host = process.env.CANONICAL_HOST ?? "noisedex.com";
-
-    if (!import.meta.env.DEV && host && url.host !== host) {
-      return new Response(null, {
-        status: 307,
-        headers: {
-          Location: `https://${host}${url.pathname}${url.search}`,
-          "Cache-Control": "no-store",
-        },
-      });
-    }
 
     // permanent, so search engines move the old urls' ranking to the new ones
     const legacy = url.pathname.match(legacyMusicPath);
