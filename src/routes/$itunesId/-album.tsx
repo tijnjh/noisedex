@@ -10,7 +10,6 @@ import * as $fantano from "#lib/api/platforms/fantano";
 import { encodeItunesId, getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import { resolveArtistCredit } from "#lib/artist-credit";
-import { siteName } from "#lib/constants";
 import { musicHead } from "#lib/head";
 import { artworkAccent } from "#lib/page-accent";
 import { albumLinks } from "#lib/platform-links";
@@ -44,7 +43,7 @@ export function albumHead({ album, tracks }: AlbumData) {
 
   return musicHead({
     title: `${album.collectionName} by ${album.artistName}`,
-    description: `Explore ${album.collectionName} by ${album.artistName}: release date, genre, and ${tracks.length} tracks with previews on ${siteName}.`,
+    description: tracks.map((t) => `${t.trackNumber}. ${t.trackName}`).join("\n"),
     path: `/${encodeItunesId(album.collectionId)}`,
     artwork,
     type: "music.album",

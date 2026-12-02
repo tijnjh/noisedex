@@ -10,11 +10,11 @@ import { Section } from "#components/section";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
 import type { Genre } from "#lib/api/platforms/everynoise-data";
+import * as $itunes from "#lib/api/platforms/itunes";
 import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import type { WikipediaSummary } from "#lib/api/platforms/wikipedia";
 import { getCollaborators, type Collaborator } from "#lib/collaborators";
-import { siteName } from "#lib/constants";
 import { pageHead } from "#lib/head";
 import type { PageAccent } from "#lib/page-accent";
 import { artistLinks } from "#lib/platform-links";
@@ -101,10 +101,17 @@ export function loadArtist({
   };
 }
 
-export function artistHead({ artist }: ArtistData) {
+export async function artistHead({ artist, genres }: ArtistData) {
+  const description = `browse albums, tracks, and genres for ${artist.artistName}`;
+
+  // only crawlers render on the server, and embeds like discord only read the head
+  const names = $itunes.ssrForCrawlers()
+    ? await genres.then(({ colored, plain }) => [...colored.map((g) => g.genreName), ...plain])
+    : [];
+
   return pageHead({
     title: `${artist.artistName} discography`,
-    description: `Browse albums and music genres for ${artist.artistName} on ${siteName}.`,
+    description: names.length ? `${description}\n${names.join(", ")}` : description,
     path: `/${encodeItunesId(artist.artistId)}`,
   });
 }

@@ -10,7 +10,6 @@ import { usePopover } from "#components/popover";
 import * as $itunes from "#lib/api/platforms/itunes";
 import { encodeItunesId, getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
 import { resolveArtistCredit } from "#lib/artist-credit";
-import { siteName } from "#lib/constants";
 import { absoluteUrl, musicHead } from "#lib/head";
 import { artworkAccent } from "#lib/page-accent";
 import { trackLinks } from "#lib/platform-links";
@@ -38,28 +37,41 @@ export function loadTrack({ track }: { track: ResultMusicTrack }) {
   };
 }
 
-export function trackHead({ track }: TrackData) {
-  const artwork = getBigItunesArtwork(track);
+export async function trackHead(data: TrackData) {
+  const artwork = getBigItunesArtwork(data.track);
+
+  // only crawlers render on the server, and embeds like discord only read the head
+  const albumTracks = $itunes.ssrForCrawlers() ? await data.albumTracks : [];
 
   return musicHead({
-    title: `${track.trackName} by ${track.artistName}`,
-    description: `Explore ${track.trackName} by ${track.artistName} from ${track.collectionName}: release date, genre, and listening links on ${siteName}.`,
-    path: `/${encodeItunesId(track.trackId)}`,
+    title: `${data.track.trackName} by ${data.track.artistName}`,
+    description: [
+      `from the album ${data.track.collectionName}`,
+      albumTracks
+        .map(
+          (t) =>
+            `${t.trackNumber}. ${t.trackId === data.track.trackId ? `▶️ ${t.trackName}` : t.trackName}`,
+        )
+        .join("\n"),
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
+    path: `/${encodeItunesId(data.track.trackId)}`,
     artwork,
     type: "music.song",
     jsonLd: {
       "@type": "MusicRecording",
-      name: track.trackName,
-      byArtist: { "@type": "MusicGroup", name: track.artistName },
+      name: data.track.trackName,
+      byArtist: { "@type": "MusicGroup", name: data.track.artistName },
       inAlbum: {
         "@type": "MusicAlbum",
-        name: track.collectionName,
-        url: absoluteUrl(`/${encodeItunesId(track.collectionId)}`),
+        name: data.track.collectionName,
+        url: absoluteUrl(`/${encodeItunesId(data.track.collectionId)}`),
       },
-      datePublished: track.releaseDate,
-      genre: track.primaryGenreName,
+      datePublished: data.track.releaseDate,
+      genre: data.track.primaryGenreName,
       image: artwork,
-      duration: isoDuration(track.trackTimeMillis),
+      duration: isoDuration(data.track.trackTimeMillis),
     },
   });
 }
