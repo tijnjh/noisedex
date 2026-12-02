@@ -1,11 +1,22 @@
-// nitro merges this into the wrangler config that it generates for cloudflare builds
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "noisedex",
-  // the same runtime as production. nitro turns node compat v2 off unless this asks for it,
-  // and the artwork colors need its punycode module
-  "compatibility_flags": ["nodejs_compat_v2"],
-  // wrangler preview needs a previews block
-  "previews": {
-    "vars": { "CANONICAL_HOST": "" },
-  },
+  "main": "src/server.ts",
+  "compatibility_date": "2026-11-29",
+  // includes node compat v2, which has the punycode module that the artwork colors need
+  "compatibility_flags": ["nodejs_compat"],
+
+  // the only production url. the workers.dev url turns off when routes are set
+  "routes": [{ "pattern": "noisedex.com", "custom_domain": true }],
+  // previews stay on workers.dev, which tells search engines not to index them
+  "preview_urls": true,
+
+  "observability": { "enabled": true },
+
+  // a secret, so deploys keep it. set it with `wrangler secret put ITUNES_PROXY`,
+  // and for previews with `wrangler preview base-config secret put ITUNES_PROXY`.
+  // deploys fail while it is missing, as without it every page that crawlers request is a 503
+  "secrets": { "required": ["ITUNES_PROXY"] },
+
+  "previews": {},
 }

@@ -22,7 +22,7 @@ noisedex links to last.fm, bandcamp, AOTY and RYM, but gets no data from them
 
 ## stack
 
-react, tanstack start, jotai, tailwindcss and vite+
+react, tanstack start, jotai, tailwindcss and vite+, on cloudflare workers
 
 ## development
 
@@ -33,16 +33,25 @@ pnpm dev
 
 - `pnpm check` checks the formatting, lint and types
 - `pnpm build` builds for production
-- `node .output/server/index.mjs` starts the server
+- `pnpm preview` runs the production build in workerd, the same runtime as production
+
+`pnpm dev` and `pnpm preview` run in workerd too. all cloudflare settings are in `wrangler.jsonc`. a push to `main` deploys
 
 ## itunes proxy
 
-itunes blocks some datacenter IPs. if itunes answers your server with `Forbidden`:
+itunes blocks cloudflare's IPs, so production calls itunes through a proxy:
 
 1. deploy the script below on a server that itunes does not block
-2. set `ITUNES_PROXY` to the URL of that server, for example `ITUNES_PROXY=https://your-proxy-domain.com`
+2. set `ITUNES_PROXY` to the URL of that server as a secret, for production and for previews:
 
-if `ITUNES_PROXY` is not set, the server calls itunes directly
+   ```sh
+   pnpm wrangler secret put ITUNES_PROXY
+   pnpm wrangler preview base-config secret put ITUNES_PROXY
+   ```
+
+it must be a secret. deploys remove variables that you set in the dashboard, and then every page that crawlers request is a 503. `wrangler.jsonc` requires the secret, so a deploy without it fails
+
+locally, `ITUNES_PROXY` is optional. without it the server calls itunes directly. to use the proxy, put it in `.dev.vars`
 
 ```js
 // server.mjs - forwards /lookup and /search to itunes.apple.com

@@ -1,19 +1,19 @@
 // vp migrate: merged .oxlintrc.json (f9a0359bf2c678094e468b6656b1001e).
+import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
-import { nitroV2Plugin } from "@tanstack/nitro-v2-vite-plugin";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { redact } from "@tanstack/redact/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
-export default defineConfig(({ command }) => ({
-  plugins: lazyPlugins(() => [tanstackStart(), nitroV2Plugin(), react(), redact(), tailwindcss()]),
-
-  ssr: {
-    // bundle every dependency for production; dev leaves them to node,
-    // as vite's dev module runner can't evaluate commonjs deps such as cheerio's boolbase
-    noExternal: command === "build" ? true : undefined,
-  },
+export default defineConfig({
+  plugins: lazyPlugins(() => [
+    cloudflare({ viteEnvironment: { name: "ssr" } }),
+    tanstackStart(),
+    react(),
+    redact(),
+    tailwindcss(),
+  ]),
 
   lint: {
     plugins: ["oxc", "typescript", "unicorn"],
@@ -28,7 +28,7 @@ export default defineConfig(({ command }) => ({
         entryPoint: "./src/style.css",
       },
     },
-    ignorePatterns: ["dist/**", ".output/**", ".nitro/**", ".tanstack/**", "src/routeTree.gen.ts"],
+    ignorePatterns: ["dist/**", ".wrangler/**", ".tanstack/**", "src/routeTree.gen.ts"],
     overrides: [
       {
         files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
@@ -79,4 +79,4 @@ export default defineConfig(({ command }) => ({
   fmt: {
     ignorePatterns: ["src/routeTree.gen.ts", "pnpm-lock.yaml"],
   },
-}));
+});
