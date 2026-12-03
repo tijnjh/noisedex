@@ -50,8 +50,7 @@ export function idSegment(id: number, name: string) {
   return slug ? `${encodeItunesId(id)}:${slug}` : encodeItunesId(id);
 }
 
+// only the id before the colon decides what loads
 export function parseIdSegment(segment: string) {
-  const colon = segment.indexOf(":");
-  if (colon === -1) return { id: parseItunesId(segment), named: false };
-  return { id: parseItunesId(segment.slice(0, colon)), named: colon < segment.length - 1 };
+  return parseItunesId(segment.split(":")[0]);
 }
