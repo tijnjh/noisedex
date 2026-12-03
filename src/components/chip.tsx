@@ -10,6 +10,7 @@ export function Chip({
   trailing,
   note,
   color,
+  icon,
   className,
   vt,
   hover,
@@ -21,6 +22,8 @@ export function Chip({
   trailing?: ReactNode;
   note?: string;
   color?: string;
+  // tells genres and artists apart, tinted with `color`
+  icon?: ReactNode;
   className?: string;
   // view transition names
   vt?: { img?: string; title?: string };
@@ -49,8 +52,10 @@ export function Chip({
           draggable={false}
           className={cn("btn min-w-0 grow px-0", subtitle && "h-full", className)}
         >
-          {color && (
-            <div className="-mr-2 ml-3 size-2 shrink-0" style={{ backgroundColor: color }} />
+          {icon && (
+            <span className="-mr-1.5 ml-3 flex shrink-0" style={{ color }} aria-hidden="true">
+              {icon}
+            </span>
           )}
 
           {subtitle ? (

@@ -1,5 +1,6 @@
 import { genreNameToSlug, type Genre } from "#lib/api/platforms/everynoise-data";
 import { Chip } from "./chip";
+import { MusicIcon } from "./icons/MusicIcon";
 import { useExampleTrackHover } from "./play-button";
 
 export function GenreChip({ genre }: { genre: Genre }) {
@@ -9,6 +10,7 @@ export function GenreChip({ genre }: { genre: Genre }) {
     <Chip
       hover={hover}
       color={genre.style.color}
+      icon={<MusicIcon className="size-5" />}
       className="capitalize"
       to="/genre/$slug"
       params={{ slug: genreNameToSlug(genre.genreName) }}

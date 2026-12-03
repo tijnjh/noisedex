@@ -1,3 +1,4 @@
+import { LetterESquareIcon } from "#components/icons/LetterESquareIcon";
 import { PlayButton, TrackCard, useHoverPlayAction } from "#components/play-button";
 import { musicLink, trackParams } from "#lib/music-links";
 import { itunesPlayback } from "#lib/playback";
@@ -8,11 +9,8 @@ import type { ResultMusicTrack } from "itunes-store-api";
 
 export function ExplicitBadge() {
   return (
-    <abbr
-      title="explicit"
-      className="inline-grid h-4 min-w-4 shrink-0 place-items-center bg-current/15 px-1 text-[10px] font-bold no-underline"
-    >
-      E
+    <abbr title="explicit" className="inline-flex shrink-0 no-underline">
+      <LetterESquareIcon className="size-5" aria-label="explicit" />
     </abbr>
   );
 }

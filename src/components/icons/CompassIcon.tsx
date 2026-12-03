@@ -1,0 +1,21 @@
+import type { SVGProps } from "react";
+
+export function CompassIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      width="24"
+      height="24"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M15.82 9.51L13.92 13.54A.8.8 0 0 1 13.54 13.92L9.51 15.82A1 1 0 0 1 8.18 14.49L10.08 10.46A.8.8 0 0 1 10.46 10.08L14.49 8.18A1 1 0 0 1 15.82 9.51Z" />
+    </svg>
+  );
+}

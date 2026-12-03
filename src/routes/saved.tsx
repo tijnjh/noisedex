@@ -1,5 +1,7 @@
-import { BookmarkIcon } from "#components/bookmark-icon";
+import { CompassIcon } from "#components/icons/CompassIcon";
+import { BookmarkIcon } from "#components/icons/BookmarkIcon";
 import { Chip } from "#components/chip";
+import { BookmarkXIcon } from "#components/icons/BookmarkXIcon";
 import { Layout } from "#components/layout";
 import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import { siteName } from "#lib/constants";
@@ -97,7 +99,7 @@ function SavedChip({ entry, onRemove }: { entry: SavedEntry; onRemove: () => voi
           aria-label={`Remove ${entry.title} from saved`}
           className="btn size-12 shrink-0 justify-center px-0"
         >
-          ✕
+          <BookmarkXIcon className="size-5" aria-hidden="true" />
         </button>
       }
     >
@@ -110,12 +112,14 @@ function EmptyState() {
   return (
     <div role="status" className="flex flex-col items-start gap-3 opacity-75">
       <p className="enter [--i:0]">
-        nothing saved yet. use <BookmarkIcon className="inline align-text-bottom" /> save for later
-        on an artist, album or track.
+        nothing saved yet. use{" "}
+        <BookmarkIcon className="inline size-5 align-text-bottom" aria-hidden="true" /> save for
+        later on an artist, album or track.
       </p>
 
       <div className="enter [--i:1]">
         <Link to="/" className="btn">
+          <CompassIcon className="size-5 shrink-0" aria-hidden="true" />
           browse genres
         </Link>
       </div>

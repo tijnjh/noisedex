@@ -1,3 +1,5 @@
+import { CompassIcon } from "#components/icons/CompassIcon";
+import { RotateCwIcon } from "#components/icons/RotateCwIcon";
 import { Layout } from "#components/layout";
 import { Spinner } from "#components/spinner";
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
@@ -33,6 +35,7 @@ export function StatusPage({
           <div className="mt-3 flex enter flex-wrap gap-3 [--i:3]">
             {actions}
             <Link to="/" className={actions ? "btn" : "btn-inverse"}>
+              <CompassIcon className="size-5 shrink-0" aria-hidden="true" />
               browse genres
             </Link>
           </div>
@@ -77,6 +80,7 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
             void router.invalidate();
           }}
         >
+          <RotateCwIcon className="size-5 shrink-0" aria-hidden="true" />
           try again
         </button>
       }

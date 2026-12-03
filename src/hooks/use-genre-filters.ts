@@ -5,17 +5,14 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 const sorts = [
   {
     value: "popularity",
-    label: "top",
     apply: (genres: Genre[]) => genres,
   },
   {
     value: "alphabetical",
-    label: "a-z",
     apply: (genres: Genre[]) => [...genres].sort((a, b) => a.genreName.localeCompare(b.genreName)),
   },
   {
     value: "color",
-    label: "clr",
     apply: (genres: Genre[]) => sortHexColorsToGradient(genres, (genre) => genre.style.color),
   },
 ] as const;
@@ -40,11 +37,13 @@ export function useGenreFilters() {
     });
   }
 
-  const nextSort = sorts[(sorts.indexOf(sort) + 1) % sorts.length];
+  const sortIndex = sorts.indexOf(sort);
+  const nextSort = sorts[(sortIndex + 1) % sorts.length];
 
   return {
     query,
     sort,
+    sortIndex,
     setQuery: (value: string) => update("q", value, ""),
     nextSort,
     cycleSort: () => update("sort", nextSort.value, sorts[0].value),

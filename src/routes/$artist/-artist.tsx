@@ -1,3 +1,4 @@
+import { ChevronDownIcon } from "#components/icons/ChevronDownIcon";
 import { AsyncContent } from "#components/async-content";
 import { ArtistChip } from "#components/artist-chips";
 import { GenreList } from "#components/genre-list";
@@ -233,6 +234,13 @@ function Collaborators({ collaborators }: { collaborators: Collaborator[] }) {
         </Collapsible.Panel>
 
         <Collapsible.Trigger ref={hapticTrigger} className="btn self-start">
+          <ChevronDownIcon
+            className={cn(
+              "size-5 shrink-0 transition-transform duration-200 ease-out",
+              open && "rotate-180",
+            )}
+            aria-hidden="true"
+          />
           <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
             {open ? "show less" : `show all ${collaborators.length}`}
           </TextMorph>

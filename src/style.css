@@ -1,13 +1,13 @@
 @import "tailwindcss";
 @import "tailwind-color-pairings";
-@import "allo-font";
 
 @theme {
   --spacing-control: 2.25rem;
   --spacing-grid-gap: 0.75rem;
   --spacing-grid-min: 12rem;
 
-  --font-sans: "Allo", system-ui, sans-serif;
+  --font-sans: MonoLisaText, system-ui, sans-serif;
+  --font-mono: MonoLisaCode, monospace;
 
   /* replaces tailwind's weaker built-in ease-out */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
