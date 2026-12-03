@@ -9,11 +9,14 @@ const slowCrawler = new RegExp(slowCrawlers.join("|"), "i");
 // robots.txt and sitemaps are cheap, and crawlers need them to learn the crawl delay
 const unthrottledPath = /^\/(robots\.txt|sitemap)/;
 
+// search pages are noindex and lucky searches only redirect, so crawling them wastes crawl budget
+const rules = `Allow: /\nDisallow: /search`;
+
 // a crawler with its own group ignores the * group, so each one repeats the rules
 export const robotsTxt = `${[
-  `User-agent: *\nAllow: /`,
+  `User-agent: *\n${rules}`,
   ...slowCrawlers.map(
-    (crawler) => `User-agent: ${crawler}\nAllow: /\nCrawl-delay: ${crawlDelaySeconds}`,
+    (crawler) => `User-agent: ${crawler}\n${rules}\nCrawl-delay: ${crawlDelaySeconds}`,
   ),
   `Sitemap: ${siteUrl}/sitemap.xml`,
 ].join("\n\n")}\n`;
