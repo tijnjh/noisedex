@@ -52,17 +52,6 @@ function canonicalParams(music: Music): MusicParams {
   }
 }
 
-// any name is fine, but the ids have to be right and a missing name gets filled in
-function isCanonical(params: MusicParams, canonical: MusicParams) {
-  return (["artist", "release"] as const).every((key) => {
-    if (!canonical[key] || !params[key]) return canonical[key] === params[key];
-
-    const want = parseIdSegment(canonical[key]);
-    const got = parseIdSegment(params[key]);
-    return got.id === want.id && (got.named || !want.named);
-  });
-}
-
 // links use bare ids, so each click loads the same music again after redirecting
 let lastMusic: { id: number; music: Promise<Music | undefined> } | undefined;
 
@@ -81,7 +70,7 @@ function getMusic(id: number) {
 }
 
 export async function loadMusic(params: MusicParams) {
-  const { id } = parseIdSegment(params.release ?? params.artist);
+  const id = parseIdSegment(params.release ?? params.artist);
   if (id === undefined) throw notFound();
 
   const music = await getMusic(id);
@@ -89,7 +78,8 @@ export async function loadMusic(params: MusicParams) {
 
   const canonical = canonicalParams(music);
 
-  if (!isCanonical(params, canonical)) {
+  // a wrong or missing name or artist goes to the proper url
+  if (params.artist !== canonical.artist || params.release !== canonical.release) {
     throw canonical.release
       ? redirect({
           to: "/$artist/$release",
