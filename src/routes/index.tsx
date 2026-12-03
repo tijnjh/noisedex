@@ -43,7 +43,7 @@ function RouteComponent() {
             {query.trim() && " press enter to search artists, albums and tracks."}
           </p>
           {query && (
-            <button type="button" className="btn" onClick={() => setQuery("")}>
+            <button data-cuelume-close type="button" className="btn" onClick={() => setQuery("")}>
               <XIcon className="size-5 shrink-0" aria-hidden="true" />
               clear filter
             </button>

@@ -1,3 +1,4 @@
+import { InteractionSounds } from "#components/interaction-sounds";
 import { AccentHead } from "#components/accent-head";
 import { NowPlayingAudio } from "#components/now-playing-audio";
 import { NavigationSpinner } from "#components/navigation-spinner";
@@ -84,6 +85,7 @@ function RootComponent() {
             </LazyMotion>
 
             <NowPlayingAudio />
+            <InteractionSounds />
           </div>
 
           <Scripts />

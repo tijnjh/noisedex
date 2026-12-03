@@ -38,6 +38,7 @@ export function PlayButton({
       aria-pressed={isThisTrackPlaying}
       {...props}
       ref={hapticTrigger}
+      data-cuelume-toggle
       className={cn(className, "shrink-0 justify-center", !label && "size-9")}
       style={{ backgroundColor: color }}
       disabled={!track.url}

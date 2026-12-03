@@ -18,6 +18,7 @@ export const platforms = {
   },
   // the broom from git.maid.zone, where soundcloak lives
   soundcloak: { name: "soundcloak", domain: "sc.maid.zone", icon: "/sc-maid-zone.png" },
+  whosampled: { name: "whosampled", domain: "whosampled.com", icon: "/whosampled-com.png" },
 } as const;
 
 type PlatformId = keyof typeof platforms;
@@ -76,6 +77,7 @@ export function trackLinks(track: { artistName: string; trackName: string; track
     apple: track.trackViewUrl,
     bandcamp: `https://bandcamp.com/search?q=${query}&item_type=t`,
     soundcloak: `https://sc.maid.zone/search?q=${query}&type=tracks`,
+    whosampled: `https://www.whosampled.com/search/?q=${query}`,
   });
 }
 
@@ -96,5 +98,7 @@ export function spotifyAppUri(href: string) {
   const url = URL.parse(href);
   if (url?.hostname !== "open.spotify.com") return;
 
-  return `spotify${url.pathname.replaceAll("/", ":")}`;
+  // the desktop app shows spaces as + in its search box (however they're encoded), but leaves
+  // non-breaking spaces alone and still searches on them
+  return `spotify${url.pathname.replaceAll("/", ":").replaceAll("%20", "%C2%A0")}`;
 }

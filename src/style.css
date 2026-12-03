@@ -96,6 +96,10 @@ dd {
   }
 }
 
+@utility link {
+  @apply w-fit underline opacity-80 hover:opacity-100;
+}
+
 input,
 .btn,
 .btn-inverse {

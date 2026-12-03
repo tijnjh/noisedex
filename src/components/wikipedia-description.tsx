@@ -143,6 +143,7 @@ function Article({ article }: { article: WikipediaSummary }) {
         {(overflows || open) && (
           <button
             ref={hapticTrigger}
+            data-cuelume-toggle
             type="button"
             className="btn"
             aria-expanded={open}

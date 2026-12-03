@@ -1,13 +1,12 @@
 import { ChevronDownIcon } from "#components/icons/ChevronDownIcon";
 import { AsyncContent } from "#components/async-content";
-import { ArtistChip } from "#components/artist-chips";
+import { ArtistLink } from "#components/artist-chips";
 import { GenreList } from "#components/genre-list";
-import { ContentPane, Layout } from "#components/layout";
+import { ContentPane, Layout, PaneTitle } from "#components/layout";
 import { MusicChip } from "#components/music-chip";
 import { PlayAction } from "#components/play-action";
 import { PlatformLinks } from "#components/platform-links";
 import { SaveButton } from "#components/save-button";
-import { ShortUrlButton } from "#components/short-url-button";
 import { Section } from "#components/section";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
@@ -138,17 +137,16 @@ export function ArtistPage({
       leading={
         <div className="flex flex-col gap-6 lg:mb-32">
           <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap gap-3">
-              <PlayAction playback={playback} />
+            <div className="mb-3 flex justify-between gap-3">
               <SaveButton
                 entry={{ id: artist.artistId, kind: "artist", title: artist.artistName }}
               />
-              <ShortUrlButton id={artist.artistId} path={path} />
+              <PlayAction playback={playback} />
             </div>
-            <PlatformLinks iconOnly links={artistLinks(artist.artistName, artist.artistId)} />
+
+            <PlatformLinks links={artistLinks(artist.artistName, artist.artistId)} />
           </div>
 
-          {/* the photo already sits above the title */}
           <WikipediaDescription summary={wikipedia.summary} hideImage />
 
           <AsyncContent promise={genres} sample={sampleGenres} label="Loading artist genres">
@@ -206,9 +204,10 @@ function Collaborators({ collaborators }: { collaborators: Collaborator[] }) {
   if (!collaborators.length) return;
 
   const chips = (collaborators: Collaborator[], className?: string) => (
-    <div className={cn("flex flex-wrap gap-grid-gap", className)}>
-      {collaborators.map(({ name, artistId, releases }) => (
-        <ArtistChip key={name} name={name} artistId={artistId} releases={releases} />
+    // ordered by shared releases, but the count itself isn't shown
+    <div className={cn("flex flex-wrap gap-x-4 gap-y-2", className)}>
+      {collaborators.map(({ name, artistId }) => (
+        <ArtistLink key={name} name={name} artistId={artistId} />
       ))}
     </div>
   );
@@ -233,7 +232,7 @@ function Collaborators({ collaborators }: { collaborators: Collaborator[] }) {
           {chips(collaborators.slice(shownCollaborators))}
         </Collapsible.Panel>
 
-        <Collapsible.Trigger ref={hapticTrigger} className="btn self-start">
+        <Collapsible.Trigger ref={hapticTrigger} data-cuelume-toggle className="btn self-start">
           <ChevronDownIcon
             className={cn(
               "size-5 shrink-0 transition-transform duration-200 ease-out",
@@ -261,13 +260,14 @@ function Discography({ releases }: { releases: ResultAlbum[] }) {
   return (
     <ContentPane label="Release timeline" className="pb-32">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex h-9 shrink-0 items-center text-xl font-semibold">discography</h2>
+        <PaneTitle>discography</PaneTitle>
 
         <div role="group" aria-label="Release type" className="flex gap-3">
           {releaseFilters.map((type) => (
             <button
               key={type}
               ref={hapticTrigger}
+              data-cuelume-select
               type="button"
               aria-pressed={filter === type}
               onClick={() =>

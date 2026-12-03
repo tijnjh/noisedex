@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-export function Mic2Icon(props: SVGProps<SVGSVGElement>) {
+export function MicIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       width="24"
@@ -15,9 +15,9 @@ export function Mic2Icon(props: SVGProps<SVGSVGElement>) {
       {...props}
     >
       <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M9 8H15" />
       <path d="M5 11a7 7 0 0 0 14 0" />
       <path d="M12 18V21" />
-      <path d="M9 21H15" />
     </svg>
   );
 }

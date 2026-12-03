@@ -30,16 +30,14 @@ export function TrackRow({
 
   return (
     <div className="flex h-control min-w-0">
-      <PlayButton track={playback} className="-mr-px btn" />
-
       <Link
         {...hover.props}
         {...musicLink(trackParams(track))}
         draggable={false}
         aria-current={current ? "page" : undefined}
-        className={cn(current ? "btn-inverse" : "btn", "min-w-0 grow gap-3 px-0")}
+        className={cn(current ? "btn-inverse" : "btn", "min-w-0 grow gap-3 pr-0 pl-3")}
       >
-        <span className="w-8 shrink-0 text-right text-sm tabular-nums opacity-50">
+        <span className="w-[2ch] shrink-0 text-sm tabular-nums opacity-50">
           {track.trackNumber}
         </span>
 
@@ -52,6 +50,9 @@ export function TrackRow({
           </span>
         )}
       </Link>
+
+      {/* overlaps the row's border so the two read as one control */}
+      <PlayButton track={playback} className="-ml-px btn" />
 
       {hover.popover}
     </div>
