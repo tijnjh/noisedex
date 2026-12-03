@@ -8,10 +8,10 @@ import { StatusPage } from "#components/status-page";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
 import type { Artist, Genre } from "#lib/api/platforms/everynoise-data";
-import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import { siteName } from "#lib/constants";
 import { pageHead } from "#lib/head";
+import { artistParams, musicLink } from "#lib/music-links";
 import type { PageAccent } from "#lib/page-accent";
 import { genreLinks } from "#lib/platform-links";
 import { previewPlayback } from "#lib/playback";
@@ -123,7 +123,7 @@ function ArtistChip({ artist }: { artist: Artist }) {
       hover={hover}
       color={artist.style.color}
       {...(artist.itunesId
-        ? linkOptions({ to: "/$artist", params: { artist: encodeItunesId(artist.itunesId) } })
+        ? musicLink(artistParams({ artistId: artist.itunesId, artistName: artist.artistName }))
         : // not matched to itunes yet, so jump to the top search result
           {
             ...linkOptions({ to: "/search", search: { q: artist.artistName, lucky: true } }),

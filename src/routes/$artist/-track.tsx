@@ -9,9 +9,10 @@ import { ShortUrlButton } from "#components/short-url-button";
 import { ExplicitBadge, TrackRow } from "#components/track-row";
 import { usePopover } from "#components/popover";
 import * as $itunes from "#lib/api/platforms/itunes";
-import { encodeItunesId, getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
+import { getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
 import { resolveArtistCredit } from "#lib/artist-credit";
 import { absoluteUrl, musicHead } from "#lib/head";
+import { musicLink, musicPath, trackAlbumParams } from "#lib/music-links";
 import { artworkAccent } from "#lib/page-accent";
 import { trackLinks } from "#lib/platform-links";
 import { itunesPlayback } from "#lib/playback";
@@ -67,7 +68,7 @@ export async function trackHead(data: TrackData) {
       inAlbum: {
         "@type": "MusicAlbum",
         name: data.track.collectionName,
-        url: absoluteUrl(`/${encodeItunesId(data.track.collectionId)}`),
+        url: absoluteUrl(musicPath(trackAlbumParams(data.track))),
       },
       datePublished: data.track.releaseDate,
       genre: data.track.primaryGenreName,
@@ -175,8 +176,7 @@ export function TrackPage({ track, artists, playback, albumTracks, path }: Track
             <>
               <h2 className="mt-6 section-divider">from the album</h2>
               <Chip
-                to="/$artist"
-                params={{ artist: encodeItunesId(track.collectionId) }}
+                {...musicLink(trackAlbumParams(track))}
                 artwork={track.artworkUrl60}
                 subtitle={`${track.trackCount} ${track.trackCount === 1 ? "track" : "tracks"}`}
                 vt={{
@@ -228,29 +228,28 @@ function NearbyTracks({
 
   return (
     <div className="flex flex-col gap-3">
-      {start > 0 && <HiddenTracks albumId={current.collectionId} count={start} label="earlier" />}
+      {start > 0 && <HiddenTracks track={current} count={start} label="earlier" />}
       {nearby.map((track) => (
         <TrackRow key={track.trackId} track={track} current={track.trackId === current.trackId} />
       ))}
-      {after > 0 && <HiddenTracks albumId={current.collectionId} count={after} label="more" />}
+      {after > 0 && <HiddenTracks track={current} count={after} label="more" />}
     </div>
   );
 }
 
 // stands in for the tracks cut from either end, and opens the full album
 function HiddenTracks({
-  albumId,
+  track,
   count,
   label,
 }: {
-  albumId: number;
+  track: ResultMusicTrack;
   count: number;
   label: "earlier" | "more";
 }) {
   return (
     <Link
-      to="/$artist"
-      params={{ artist: encodeItunesId(albumId) }}
+      {...musicLink(trackAlbumParams(track))}
       className="btn border-dashed bg-transparent text-sm opacity-70 hover:opacity-100"
     >
       <span aria-hidden="true">⋯</span>

@@ -4,7 +4,7 @@ import { Layout } from "#components/layout";
 import { MusicChip } from "#components/music-chip";
 import { Section } from "#components/section";
 import * as $itunes from "#lib/api/platforms/itunes";
-import { encodeItunesId } from "#lib/api/platforms/itunes-data";
+import { artistParams, musicLink } from "#lib/music-links";
 import { siteName } from "#lib/constants";
 import { scrollRegions } from "#lib/scroll-regions";
 import { createFileRoute, redirect } from "@tanstack/react-router";
@@ -38,8 +38,7 @@ export const Route = createFileRoute("/search")({
 
       if (topArtist) {
         throw redirect({
-          to: "/$artist",
-          params: { artist: encodeItunesId(topArtist.artistId) },
+          ...musicLink(artistParams(topArtist)),
           replace: true,
         });
       }
@@ -72,8 +71,7 @@ function RouteComponent() {
             <Chip
               key={artist.artistId}
               vt={{ title: `artist-${artist.artistId}` }}
-              to="/$artist"
-              params={{ artist: encodeItunesId(artist.artistId) }}
+              {...musicLink(artistParams(artist))}
             >
               {artist.artistName}
             </Chip>

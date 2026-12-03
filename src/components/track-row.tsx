@@ -1,5 +1,5 @@
 import { PlayButton, TrackCard, useHoverPlayAction } from "#components/play-button";
-import { encodeItunesId } from "#lib/api/platforms/itunes-data";
+import { musicLink, trackParams } from "#lib/music-links";
 import { itunesPlayback } from "#lib/playback";
 import { formatMillis } from "#lib/utils";
 import { Link } from "@tanstack/react-router";
@@ -36,8 +36,7 @@ export function TrackRow({
 
       <Link
         {...hover.props}
-        to="/$artist"
-        params={{ artist: encodeItunesId(track.trackId) }}
+        {...musicLink(trackParams(track))}
         draggable={false}
         aria-current={current ? "page" : undefined}
         className={cn(current ? "btn-inverse" : "btn", "min-w-0 grow gap-3 px-0")}

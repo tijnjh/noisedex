@@ -1,6 +1,6 @@
 import { AsyncContent } from "#components/async-content";
 import { Chip } from "#components/chip";
-import { encodeItunesId } from "#lib/api/platforms/itunes-data";
+import { artistParams, musicLink } from "#lib/music-links";
 import { splitArtistCredit, type CreditedArtist } from "#lib/artist-credit";
 import { linkOptions } from "@tanstack/react-router";
 
@@ -18,7 +18,7 @@ export function ArtistChip({
       vt={vt ? { title: vt } : undefined}
       note={releases && releases > 1 ? `×${releases}` : undefined}
       {...(artistId
-        ? linkOptions({ to: "/$artist", params: { artist: encodeItunesId(artistId) } })
+        ? musicLink(artistParams({ artistId, artistName: name }))
         : { ...linkOptions({ to: "/search", search: { q: name, lucky: true } }), rel: "nofollow" })}
     >
       {name}
