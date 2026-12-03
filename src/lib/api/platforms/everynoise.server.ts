@@ -1,4 +1,5 @@
 import { cached, day } from "../../cache.server";
+import { regionalParents } from "../../regional-genres";
 import { genreNameToSlug, type ArtistMeta, type Genre, type GenreMeta } from "./everynoise-data";
 import { searchArtists } from "./spotify.server";
 import uFuzzy from "@leeoniya/ufuzzy";
@@ -43,6 +44,24 @@ export const getGenreBySlug = cached(
   (genreSlug: string) => fetchIfExists<GenreMeta>(`/genres/${genreSlug}.json`),
   day,
 );
+
+// the genre a regional one belongs under, and the regional ones that belong under it
+export async function getRegionalGenres(genreSlug: string) {
+  const genres = await getAllGenres();
+  const parents = regionalParents(genres);
+  const byName = new Map(genres.map((genre) => [genre.genreName, genre]));
+
+  const self = genres.find((genre) => genreNameToSlug(genre.genreName) === genreSlug);
+  const parentName = self && parents.get(self.genreName);
+
+  return {
+    parent: parentName ? byName.get(parentName) : undefined,
+    variants: genres.filter((genre) => {
+      const parent = parents.get(genre.genreName);
+      return parent !== undefined && genreNameToSlug(parent) === genreSlug;
+    }),
+  };
+}
 
 const fuzzy = new uFuzzy({ intraMode: 1, intraIns: 1 });
 

@@ -22,7 +22,10 @@ export const Route = createFileRoute("/genre/$slug")({
   loader: async ({ params }) => {
     if (!/^[a-z0-9]+$/.test(params.slug)) throw await genreNotFound(params.slug);
 
-    const genre = await $everynoise.getGenreBySlug({ data: params.slug });
+    const [genre, regional] = await Promise.all([
+      $everynoise.getGenreBySlug({ data: params.slug }),
+      $everynoise.getRegionalGenres({ data: params.slug }),
+    ]);
 
     // wikipedia often says "folk music" where everynoise just has "folk"
     if (!genre && params.slug.endsWith("music")) {
@@ -32,6 +35,7 @@ export const Route = createFileRoute("/genre/$slug")({
 
     return {
       ...genre,
+      regional,
       accent: { colors: { color: genre.style?.color } } satisfies PageAccent,
       wikipediaGenre: $wikipedia.getArticle({ kind: "genre", name: genre.genreName }).summary,
     };
@@ -90,6 +94,28 @@ function RouteComponent() {
           </div>
 
           <WikipediaDescription summary={genre.wikipediaGenre} />
+
+          {genre.regional.parent && (
+            <>
+              <span className="section-divider">regional scene of</span>
+
+              <div className="cool-grid">
+                <GenreChip genre={genre.regional.parent} />
+              </div>
+            </>
+          )}
+
+          {genre.regional.variants.length > 0 && (
+            <>
+              <span className="section-divider">regional scenes</span>
+
+              <div className="cool-grid">
+                {genre.regional.variants.map((genre) => (
+                  <GenreChip key={genre.genreName} genre={genre} />
+                ))}
+              </div>
+            </>
+          )}
 
           <span className="section-divider">related genres</span>
 

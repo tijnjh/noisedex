@@ -5,6 +5,7 @@ import { VirtualGrid } from "#components/virtual-grid";
 import { useGenreFilters } from "#hooks/use-genre-filters";
 import * as $everynoise from "#lib/api/platforms/everynoise";
 import { siteUrl } from "#lib/constants";
+import { regionalParents } from "#lib/regional-genres";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
 
@@ -23,9 +24,11 @@ function RouteComponent() {
 
   const sortedGenres = useMemo(() => {
     const term = query.toLowerCase();
+    // regional scenes sit on their parent genre's page, but stay findable through the filter
+    const parents = regionalParents(genres);
     const filtered = term
       ? genres.filter((genre) => genre.genreName.toLowerCase().includes(term))
-      : genres;
+      : genres.filter((genre) => !parents.has(genre.genreName));
     return sort.apply(filtered);
   }, [genres, query, sort]);
 
