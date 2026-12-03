@@ -1,10 +1,13 @@
 import { LoadingPage } from "#components/status-page";
 import * as $itunes from "#lib/api/platforms/itunes";
+import { parseIdSegment } from "#lib/api/platforms/itunes-data";
 import {
-  idSegment,
-  parseIdSegment,
-  trimItunesCollectionPostfix,
-} from "#lib/api/platforms/itunes-data";
+  albumParams,
+  artistParams,
+  musicPath,
+  trackParams,
+  type MusicParams,
+} from "#lib/music-links";
 import type { PageAccent } from "#lib/page-accent";
 import { isSingleRelease } from "#lib/release-type";
 import { AlbumPage, albumHead, loadAlbum } from "./-album";
@@ -12,47 +15,32 @@ import { ArtistPage, artistHead, loadArtist } from "./-artist";
 import { TrackPage, trackHead, loadTrack } from "./-track";
 import { notFound, redirect } from "@tanstack/react-router";
 
-// artists live at /<artist>, their albums and tracks at /<artist>/<album or track>, and every
-// segment is "<id>:<name>" where only the id counts
-type MusicParams = { artist: string; release?: string };
-
 type Music = NonNullable<Awaited<ReturnType<typeof $itunes.getMusic>>>;
-
-// compilations often have no artist id, so they go without the artist segment
-type Credit = { artistId?: number; artistName: string };
 
 export const pendingMusicPage = () => <LoadingPage label="Loading music" />;
 
 function canonicalParams(music: Music): MusicParams {
-  const under = (credit: Credit, release: string): MusicParams =>
-    credit.artistId
-      ? { artist: idSegment(credit.artistId, credit.artistName), release }
-      : { artist: release };
-
   switch (music.type) {
     case "artist":
-      return { artist: idSegment(music.artist.artistId, music.artist.artistName) };
+      return artistParams(music.artist);
 
     case "album": {
       const { album, tracks } = music;
 
       // a single is just its one track, so that's where it lives
       if (isSingleRelease(album.collectionName, tracks.length)) {
-        return under(tracks[0], idSegment(tracks[0].trackId, tracks[0].trackName));
+        return trackParams(tracks[0]);
       }
 
-      return under(
-        album,
-        idSegment(album.collectionId, trimItunesCollectionPostfix(album.collectionName)),
-      );
+      return albumParams(album);
     }
 
     case "track":
-      return under(music.track, idSegment(music.track.trackId, music.track.trackName));
+      return trackParams(music.track);
   }
 }
 
-// links use bare ids, so each click loads the same music again after redirecting
+// a bare id (like a saved entry's) loads the same music again after redirecting
 let lastMusic: { id: number; music: Promise<Music | undefined> } | undefined;
 
 function getMusic(id: number) {
@@ -96,7 +84,7 @@ export async function loadMusic(params: MusicParams) {
         });
   }
 
-  const path = encodeURI(`/${canonical.artist}${canonical.release ? `/${canonical.release}` : ""}`);
+  const path = musicPath(canonical);
 
   switch (music.type) {
     case "artist":

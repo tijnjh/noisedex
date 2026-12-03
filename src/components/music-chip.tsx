@@ -1,7 +1,8 @@
 import { Chip } from "#components/chip";
 import { TrackCard, useHoverPlayAction } from "#components/play-button";
 import * as $itunes from "#lib/api/platforms/itunes";
-import { encodeItunesId, trimItunesCollectionPostfix } from "#lib/api/platforms/itunes-data";
+import { trimItunesCollectionPostfix } from "#lib/api/platforms/itunes-data";
+import { albumParams, musicLink, trackParams } from "#lib/music-links";
 import { itunesPlayback, type PlaybackTrack } from "#lib/playback";
 import type { ResultAlbum, ResultMusicTrack } from "itunes-store-api";
 
@@ -33,10 +34,7 @@ export function MusicChip({
             }
       }
       subtitle={subtitle}
-      to="/$artist"
-      params={{
-        artist: encodeItunesId(track?.trackId ?? music.collectionId),
-      }}
+      {...musicLink(track ? trackParams(track) : albumParams(music))}
     >
       {title}
     </Chip>
