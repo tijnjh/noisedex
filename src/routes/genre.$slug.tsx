@@ -125,7 +125,10 @@ function ArtistChip({ artist }: { artist: Artist }) {
       {...(artist.itunesId
         ? linkOptions({ to: "/$itunesId", params: { itunesId: encodeItunesId(artist.itunesId) } })
         : // not matched to itunes yet, so jump to the top search result
-          linkOptions({ to: "/search", search: { q: artist.artistName, lucky: true } }))}
+          {
+            ...linkOptions({ to: "/search", search: { q: artist.artistName, lucky: true } }),
+            rel: "nofollow",
+          })}
     >
       {artist.artistName}
     </Chip>

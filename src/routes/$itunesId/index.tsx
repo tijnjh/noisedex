@@ -36,6 +36,8 @@ export const Route = createFileRoute("/$itunesId/")({
             to: "/$itunesId",
             params: { itunesId: encodeItunesId(music.tracks[0].trackId) },
             replace: true,
+            // permanent, so search engines index the track instead of the single
+            statusCode: 301,
           });
         }
 
