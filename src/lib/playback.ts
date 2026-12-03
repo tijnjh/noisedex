@@ -10,6 +10,9 @@ export interface PlaybackTrack {
 // undefined while nothing plays
 export const nowPlayingAtom = atom<PlaybackTrack>();
 
+// whether the current preview is still buffering or audibly playing
+export const audioStatusAtom = atom<"loading" | "playing">("loading");
+
 export const playOnHoverAtom = atomWithStorage("play-on-hover", false);
 
 export function itunesPlayback(track: {

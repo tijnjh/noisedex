@@ -1,3 +1,4 @@
+import { XIcon } from "#components/icons/XIcon";
 import { GenreChip } from "#components/genre-chip";
 import { Layout } from "#components/layout";
 import { LoadingPage } from "#components/status-page";
@@ -43,6 +44,7 @@ function RouteComponent() {
           </p>
           {query && (
             <button type="button" className="btn" onClick={() => setQuery("")}>
+              <XIcon className="size-5 shrink-0" aria-hidden="true" />
               clear filter
             </button>
           )}

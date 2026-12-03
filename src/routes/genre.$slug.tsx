@@ -1,3 +1,4 @@
+import { Mic2Icon } from "#components/icons/Mic2Icon";
 import { Chip } from "#components/chip";
 import { GenreChip } from "#components/genre-chip";
 import { ContentPane, Layout } from "#components/layout";
@@ -122,6 +123,7 @@ function ArtistChip({ artist }: { artist: Artist }) {
     <Chip
       hover={hover}
       color={artist.style.color}
+      icon={<Mic2Icon className="size-5" />}
       {...(artist.itunesId
         ? musicLink(artistParams({ artistId: artist.itunesId, artistName: artist.artistName }))
         : // not matched to itunes yet, so jump to the top search result

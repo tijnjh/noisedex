@@ -6,8 +6,12 @@ import { useAtom } from "jotai";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useState, type ReactNode } from "react";
-import { TextMorph } from "torph/react";
-import { BookmarkIcon } from "./bookmark-icon";
+import { BookmarkIcon } from "./icons/BookmarkIcon";
+import { IconStack } from "./icon-swap";
+import { PaletteIcon } from "./icons/PaletteIcon";
+import { SearchIcon } from "./icons/SearchIcon";
+import { LetterASquareIcon } from "./icons/LetterASquareIcon";
+import { FireIcon } from "./icons/FireIcon";
 import { usePopover } from "./popover";
 import { LogoGlyph } from "./logo-glyph";
 import { Switch } from "./switch";
@@ -56,7 +60,7 @@ function SavedLink({ className }: { className?: string }) {
       activeProps={{ className: "btn-inverse" }}
       inactiveProps={{ className: "btn" }}
     >
-      <BookmarkIcon />
+      <BookmarkIcon className="size-5 shrink-0" aria-hidden="true" />
     </Link>
   );
 }
@@ -185,12 +189,18 @@ function SearchBar() {
         }
       />
 
-      <button type="submit" aria-label="Search" className="btn-inverse size-9 justify-center">
-        ⌕
+      <button type="submit" aria-label="Search" className="btn-inverse size-9 justify-center px-0">
+        <SearchIcon className="size-5 shrink-0" aria-hidden="true" />
       </button>
     </form>
   );
 }
+
+const sortIcons = [
+  <FireIcon key="popularity" className="size-5" />,
+  <LetterASquareIcon key="alphabetical" className="size-5" />,
+  <PaletteIcon key="color" className="size-5" />,
+];
 
 // cycles the homepage genre order; the popover names the current and next order
 function SortButton({ filters }: { filters: ReturnType<typeof useGenreFilters> }) {
@@ -207,11 +217,9 @@ function SortButton({ filters }: { filters: ReturnType<typeof useGenreFilters> }
         type="button"
         onClick={filters.cycleSort}
         aria-label={`Sorted by ${filters.sort.value}; sort by ${filters.nextSort.value}`}
-        className="btn size-9 shrink-0 justify-center px-0 text-sm"
+        className="btn size-9 shrink-0 justify-center px-0"
       >
-        <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
-          {filters.sort.label}
-        </TextMorph>
+        <IconStack icons={sortIcons} active={filters.sortIndex} />
       </button>
 
       {popover}

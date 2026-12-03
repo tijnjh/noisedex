@@ -1,3 +1,4 @@
+import { PlaylistIcon } from "#components/icons/PlaylistIcon";
 import { ArtistChips } from "#components/artist-chips";
 import { AsyncContent } from "#components/async-content";
 import { Chip } from "#components/chip";
@@ -252,7 +253,7 @@ function HiddenTracks({
       {...musicLink(trackAlbumParams(track))}
       className="btn border-dashed bg-transparent text-sm opacity-70 hover:opacity-100"
     >
-      <span aria-hidden="true">⋯</span>
+      <PlaylistIcon className="size-5 shrink-0" aria-hidden="true" />
       {count} {label} {count === 1 ? "track" : "tracks"}
     </Link>
   );

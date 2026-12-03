@@ -28,7 +28,18 @@ export const Route = createRootRoute({
       },
       { property: "og:site_name", content: siteName },
     ],
-    links: [{ href: styleCss, rel: "stylesheet" }],
+    links: [
+      { href: styleCss, rel: "stylesheet" },
+      { href: "/fonts/monolisa-webfont/monolisa.css", rel: "stylesheet" },
+      // fetched straight away instead of after the stylesheet, so text doesn't swap in late
+      {
+        href: "/fonts/monolisa-webfont/woff2/0-MonoLisaText-normal.woff2",
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+    ],
   }),
 
   component: RootComponent,

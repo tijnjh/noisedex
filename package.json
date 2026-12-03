@@ -19,7 +19,6 @@
     "@base-ui/react": "^1.9.0",
     "@leeoniya/ufuzzy": "1.0.19",
     "@tanstack/react-virtual": "^3.14.26",
-    "allo-font": "^1.0.0",
     "cheerio": "^1.2.0",
     "cn": "^0.5.2",
     "culori": "4.0.2",

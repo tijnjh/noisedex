@@ -1,12 +1,21 @@
+import { IconStack } from "#components/icon-swap";
+import { PlayIcon } from "#components/icons/PlayIcon";
+import { StopIcon } from "#components/icons/StopIcon";
+import { WaveformIcon } from "#components/icons/WaveformIcon";
 import { usePopover } from "#components/popover";
+import { Spinner } from "#components/spinner";
 import {
+  audioStatusAtom,
   nowPlayingAtom,
   playOnHoverAtom,
   previewPlayback,
   type PlaybackTrack,
 } from "#lib/playback";
 import { cn } from "cn";
+import { hapticTrigger } from "ios-haptics";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode } from "react";
 import { Skeleton } from "skullet/react";
 import { TextMorph } from "torph/react";
@@ -20,6 +29,7 @@ export function PlayButton({
 }: ComponentProps<"button"> & { track: PlaybackTrack; color?: string; label?: string }) {
   const [nowPlaying, setNowPlaying] = useAtom(nowPlayingAtom);
   const isThisTrackPlaying = Boolean(track.url) && nowPlaying?.url === track.url;
+  const status = useAtomValue(audioStatusAtom);
 
   return (
     <button
@@ -27,12 +37,20 @@ export function PlayButton({
       aria-label={isThisTrackPlaying ? "Stop playback" : "Play track"}
       aria-pressed={isThisTrackPlaying}
       {...props}
+      ref={hapticTrigger}
       className={cn(className, "shrink-0 justify-center", !label && "size-9")}
       style={{ backgroundColor: color }}
       disabled={!track.url}
       onClick={() => setNowPlaying(isThisTrackPlaying ? undefined : track)}
     >
-      {isThisTrackPlaying ? "■" : "▶"}
+      <IconStack
+        icons={[
+          <PlayIcon key="play" fill="currentColor" className="size-5" />,
+          <Spinner key="loading" className="size-5" />,
+          <StopIcon key="stop" fill="currentColor" className="size-5" />,
+        ]}
+        active={isThisTrackPlaying ? (status === "loading" ? 1 : 2) : 0}
+      />
       {label && (
         <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
           {isThisTrackPlaying ? "stop" : label}
@@ -59,7 +77,7 @@ export interface HoverPlayAction {
   popover: ReactNode;
 }
 
-// plays on hover (if enabled) or touch hold; a `popover` function only shows while playing
+// plays on hover (if enabled) or a hold (touch, or mouse with hover off); a `popover` function only shows while playing
 export function useHoverPlayAction(
   load: () => PlaybackTrack | undefined | Promise<PlaybackTrack | undefined>,
   popover?: ReactNode | ((playing: PlaybackTrack) => ReactNode),
@@ -82,18 +100,26 @@ export function useHoverPlayAction(
     hide,
     popover: element,
   } = usePopover(
-    (playing || loading) && card != null ? (
-      <PlayingPrefix loading={loading}>{card}</PlayingPrefix>
-    ) : (
-      card
+    // always wrapped, so starting playback grows the icon in instead of swapping the tree
+    // undefined (not false) when there's no card, or the popover opens empty
+    card == null ? undefined : (
+      <PlayingPrefix active={Boolean(playing || loading)} loading={loading}>
+        {card}
+      </PlayingPrefix>
     ),
   );
 
   // the hover in progress, so a track that loads after the pointer left never starts
   const hover = useRef<{ url?: string }>(undefined);
 
-  // tracked so releasing a hold doesn't click through
-  const hold = useRef<{ timer?: ReturnType<typeof setTimeout>; held?: boolean }>(undefined);
+  // tracked so releasing a hold doesn't click through, and where it started so a scroll cancels it
+  const hold = useRef<{
+    timer?: ReturnType<typeof setTimeout>;
+    held?: boolean;
+    mouse: boolean;
+    x: number;
+    y: number;
+  }>(undefined);
 
   const start = () => {
     const current: { url?: string } = (hover.current = {});
@@ -128,7 +154,8 @@ export function useHoverPlayAction(
     clearTimeout(hold.current?.timer);
 
     if (hold.current?.held) {
-      hide();
+      // a mouse is still hovering, so its popover stays until it leaves
+      if (!hold.current.mouse) hide();
       stop();
     } else hold.current = undefined;
   };
@@ -140,20 +167,44 @@ export function useHoverPlayAction(
     },
 
     onPointerLeave(event) {
-      if (event.pointerType === "mouse") stop();
+      if (event.pointerType !== "mouse") return;
+
+      // the button may come up outside, so drop the hold here or it swallows the next click
+      clearTimeout(hold.current?.timer);
+      hold.current = undefined;
+      stop();
     },
 
+    // holding plays on touch, and on desktop when hover playback is off (otherwise hover already plays)
     onPointerDown(event) {
-      if (event.pointerType === "mouse") return;
+      const mouse = event.pointerType === "mouse";
 
-      const current: typeof hold.current = (hold.current = {});
+      if (mouse && (playOnHover || event.button !== 0)) return;
+
+      const current: NonNullable<typeof hold.current> = (hold.current = {
+        mouse,
+        x: event.clientX,
+        y: event.clientY,
+      });
       const target = event.currentTarget;
 
       current.timer = setTimeout(() => {
         current.held = true;
-        show({ currentTarget: target }, true);
+        show({ currentTarget: target }, !mouse);
         start();
       }, 300);
+    },
+
+    // a finger that moves before the hold kicks in is scrolling, not holding
+    onPointerMove(event) {
+      const current = hold.current;
+
+      if (!current || current.mouse || current.held) return;
+
+      if (Math.hypot(event.clientX - current.x, event.clientY - current.y) > 8) {
+        clearTimeout(current.timer);
+        hold.current = undefined;
+      }
     },
 
     onPointerUp: release,
@@ -182,25 +233,46 @@ export function useExampleTrackHover(preview: { title: string | null; url: strin
   return useHoverPlayAction(() => track, <TrackCard track={track} />);
 }
 
-function PlayingPrefix({ loading, children }: { loading: boolean; children: ReactNode }) {
+const prefixHidden = { width: 0, marginRight: -8, opacity: 0, filter: "blur(2px)" };
+const prefixShown = { width: "auto", marginRight: 0, opacity: 1, filter: "blur(0px)" };
+
+function PlayingPrefix({
+  active,
+  loading,
+  children,
+}: {
+  active: boolean;
+  loading: boolean;
+  children: ReactNode;
+}) {
+  const status = useAtomValue(audioStatusAtom);
+  const buffering = !loading && status === "loading";
+
   return (
     <Skeleton loading={loading} label="Loading track">
       <div className="flex items-start gap-2">
-        <span className="flex h-lh shrink-0 items-center" aria-label="playing">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="size-4"
-            aria-hidden="true"
-          >
-            <path d="M11 5 6 9H2v6h4l5 4V5z" />
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          </svg>
-        </span>
+        <AnimatePresence initial={false}>
+          {active && (
+            <m.span
+              key="status"
+              // the negative margin cancels the gap while the slot is closed
+              initial={prefixHidden}
+              animate={prefixShown}
+              exit={prefixHidden}
+              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+              className="flex h-lh shrink-0 items-center overflow-hidden"
+              aria-label={buffering ? "loading" : "playing"}
+            >
+              <IconStack
+                icons={[
+                  <WaveformIcon key="playing" className="size-5" />,
+                  <Spinner key="loading" className="size-5" />,
+                ]}
+                active={buffering ? 1 : 0}
+              />
+            </m.span>
+          )}
+        </AnimatePresence>
         {children}
       </div>
     </Skeleton>
