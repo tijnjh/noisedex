@@ -13,6 +13,10 @@
 
   "observability": { "enabled": true },
 
+  // caps cpu time per request, so one runaway request can't burn through the paid plan.
+  // the slowest normal requests (p99.9) take about 400 ms
+  "limits": { "cpu_ms": 1000 },
+
   // a secret, so deploys keep it. set it with `wrangler secret put ITUNES_PROXY`,
   // and for previews with `wrangler preview base-config secret put ITUNES_PROXY`.
   // deploys fail while it is missing, as without it every page that crawlers request is a 503
