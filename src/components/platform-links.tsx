@@ -1,54 +1,23 @@
-import { usePopover } from "#components/popover";
 import { spotifyAppUri, type PlatformLink } from "#lib/platform-links";
 import type { MouseEvent } from "react";
 
-export function PlatformLinks({
-  links,
-  iconOnly = false,
-}: {
-  links: PlatformLink[];
-  iconOnly?: boolean;
-}) {
+export function PlatformLinks({ links }: { links: PlatformLink[] }) {
   return (
     <div className="flex flex-wrap gap-3">
-      {links.map((link) =>
-        iconOnly ? (
-          <IconLink key={link.href} link={link} />
-        ) : (
-          <a
-            key={link.href}
-            href={link.href}
-            onClick={openInDesktopApp}
-            className="btn"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <img className="size-5" src={link.icon} alt="" />
-            {link.name}
-          </a>
-        ),
-      )}
+      {links.map((link) => (
+        <a
+          key={link.href}
+          href={link.href}
+          onClick={openInDesktopApp}
+          data-cuelume-tap
+          className="link"
+          target="_blank"
+          rel="noreferrer"
+        >
+          {link.name}
+        </a>
+      ))}
     </div>
-  );
-}
-
-function IconLink({ link }: { link: PlatformLink }) {
-  const { props, popover } = usePopover(<p>{link.name}</p>, { size: "w-max" });
-
-  return (
-    <a
-      {...props}
-      href={link.href}
-      onClick={openInDesktopApp}
-      aria-label={link.name}
-      className="btn size-9 justify-center px-0"
-      target="_blank"
-      rel="noreferrer"
-    >
-      <img className="size-5" src={link.icon} alt="" />
-
-      {popover}
-    </a>
   );
 }
 

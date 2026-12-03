@@ -94,6 +94,7 @@ function SavedChip({ entry, onRemove }: { entry: SavedEntry; onRemove: () => voi
       trailing={
         <button
           ref={hapticTrigger}
+          data-cuelume-close
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${entry.title} from saved`}

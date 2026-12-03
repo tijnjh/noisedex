@@ -1,4 +1,4 @@
-import { Mic2Icon } from "#components/icons/Mic2Icon";
+import { MicIcon } from "#components/icons/MicIcon";
 import { Chip } from "#components/chip";
 import { GenreChip } from "#components/genre-chip";
 import { ContentPane, Layout } from "#components/layout";
@@ -81,13 +81,14 @@ function RouteComponent() {
       titleClassName="capitalize"
       leading={
         <>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap justify-between gap-3">
+            <PlatformLinks links={genreLinks(genre.links)} />
+
             <PlayAction
               playback={
                 genre.preview && { track: previewPlayback(genre.preview), note: "example track" }
               }
             />
-            <PlatformLinks links={genreLinks(genre.links)} />
           </div>
 
           <WikipediaDescription summary={genre.wikipediaGenre} />
@@ -123,7 +124,7 @@ function ArtistChip({ artist }: { artist: Artist }) {
     <Chip
       hover={hover}
       color={artist.style.color}
-      icon={<Mic2Icon className="size-5" />}
+      icon={<MicIcon className="size-5" />}
       {...(artist.itunesId
         ? musicLink(artistParams({ artistId: artist.itunesId, artistName: artist.artistName }))
         : // not matched to itunes yet, so jump to the top search result

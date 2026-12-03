@@ -2,11 +2,10 @@ import { PlaylistIcon } from "#components/icons/PlaylistIcon";
 import { ArtistChips } from "#components/artist-chips";
 import { AsyncContent } from "#components/async-content";
 import { Chip } from "#components/chip";
-import { ContentPane, Layout } from "#components/layout";
+import { ContentPane, Layout, PaneTitle } from "#components/layout";
 import { PlatformLinks } from "#components/platform-links";
 import { PlayAction } from "#components/play-action";
 import { SaveButton } from "#components/save-button";
-import { ShortUrlButton } from "#components/short-url-button";
 import { ExplicitBadge, TrackRow } from "#components/track-row";
 import { usePopover } from "#components/popover";
 import * as $itunes from "#lib/api/platforms/itunes";
@@ -79,8 +78,7 @@ export async function trackHead(data: TrackData) {
   });
 }
 
-export function TrackPage({ track, artists, playback, albumTracks, path }: TrackData) {
-  // a single has no album page of its own, so its track page stands in for it
+export function TrackPage({ track, artists, playback, albumTracks }: TrackData) {
   const isSingle = isSingleRelease(track.collectionName, track.trackCount);
 
   const genreHint = usePopover(
@@ -97,12 +95,11 @@ export function TrackPage({ track, artists, playback, albumTracks, path }: Track
         vt: isSingle ? `album-artwork-${track.collectionId}` : undefined,
       }}
       leading={
-        <div className="flex min-w-0 flex-col gap-6 lg:mb-32">
-          <ArtistChips credit={track.artistName} artists={artists} />
+        <div className="flex flex-col gap-6 lg:mb-32">
+          <ArtistChips credit={track.artistName} artists={artists} variant="link" />
 
           <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap gap-3">
-              <PlayAction playback={playback} />
+            <div className="mb-3 flex justify-between gap-3">
               <SaveButton
                 entry={{
                   id: track.trackId,
@@ -112,15 +109,15 @@ export function TrackPage({ track, artists, playback, albumTracks, path }: Track
                   artwork: track.artworkUrl60,
                 }}
               />
-              <ShortUrlButton id={track.trackId} path={path} />
+              <PlayAction playback={playback} />
             </div>
-            <PlatformLinks iconOnly links={trackLinks(track)} />
+            <PlatformLinks links={trackLinks(track)} />
           </div>
         </div>
       }
       trailing={
         <ContentPane label="Track details" className="pb-32">
-          <h2 className="section-divider">track details</h2>
+          <PaneTitle>track details</PaneTitle>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)]">
             <dt>released</dt>
             <dd>{new Date(track.releaseDate).toLocaleDateString("en", { dateStyle: "long" })}</dd>
@@ -175,7 +172,7 @@ export function TrackPage({ track, artists, playback, albumTracks, path }: Track
 
           {!isSingle && (
             <>
-              <h2 className="mt-6 section-divider">from the album</h2>
+              <PaneTitle className="mt-6">from the album</PaneTitle>
               <Chip
                 {...musicLink(trackAlbumParams(track))}
                 artwork={track.artworkUrl60}

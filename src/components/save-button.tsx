@@ -1,8 +1,10 @@
+import { IconSwap } from "#components/icon-swap";
 import { BookmarkIcon } from "#components/icons/BookmarkIcon";
 import { usePopover } from "#components/popover";
 import { useSavedToggle, type SavedEntry } from "#lib/saved";
 import { cn } from "cn";
 import { hapticTrigger } from "ios-haptics";
+import { TextMorph } from "torph/react";
 
 export function SaveButton({ entry }: { entry: Omit<SavedEntry, "savedAt"> }) {
   const { isSaved, toggle } = useSavedToggle(entry);
@@ -14,22 +16,22 @@ export function SaveButton({ entry }: { entry: Omit<SavedEntry, "savedAt"> }) {
       <button
         {...props}
         ref={hapticTrigger}
+        data-cuelume-toggle
         type="button"
         aria-pressed={isSaved}
         aria-label="Save for later"
         onClick={toggle}
-        className={cn(
-          isSaved ? "btn-inverse" : "btn",
-          "size-9 shrink-0 justify-center self-start px-0",
-        )}
+        className={cn(isSaved ? "btn-inverse" : "btn")}
       >
-        <BookmarkIcon
-          // fill-opacity fades where switching fill between none and currentColor couldn't
-          fill="currentColor"
-          fillOpacity={isSaved ? 1 : 0}
-          className="size-5 shrink-0 transition-[fill-opacity] duration-150 ease-out"
-          aria-hidden="true"
+        <IconSwap
+          swapped={isSaved}
+          from={<BookmarkIcon className="size-5" />}
+          to={<BookmarkIcon fill="currentColor" className="size-5" />}
         />
+
+        <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
+          {isSaved ? "saved" : "save"}
+        </TextMorph>
       </button>
 
       {popover}

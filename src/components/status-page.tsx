@@ -73,6 +73,7 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
       title="something went wrong"
       actions={
         <button
+          data-cuelume-tap
           type="button"
           className="btn-inverse"
           onClick={() => {

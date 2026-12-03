@@ -1,13 +1,10 @@
 import { ArtistChips } from "#components/artist-chips";
-import { AsyncContent } from "#components/async-content";
-import { ContentPane, Layout } from "#components/layout";
+import { ContentPane, Layout, PaneTitle } from "#components/layout";
 import { PlatformLinks } from "#components/platform-links";
 import { PlayAction } from "#components/play-action";
 import { SaveButton } from "#components/save-button";
-import { ShortUrlButton } from "#components/short-url-button";
 import { TrackRow } from "#components/track-row";
 import { WikipediaDescription } from "#components/wikipedia-description";
-import * as $fantano from "#lib/api/platforms/fantano";
 import { getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import { resolveArtistCredit } from "#lib/artist-credit";
@@ -35,7 +32,6 @@ export function loadAlbum({ album, tracks }: { album: ResultAlbum; tracks: Resul
       : undefined,
     wikipedia: $wikipedia.getArticle({ kind: "album", name: collectionName, artist: artistName }),
     accent: artworkAccent(album.artworkUrl100),
-    fantanoReview: $fantano.getReview({ data: { album: collectionName, artist: artistName } }),
   };
 }
 
@@ -66,15 +62,7 @@ export function albumHead({ album, tracks, path }: AlbumData) {
   });
 }
 
-export function AlbumPage({
-  album,
-  artists,
-  tracks,
-  playback,
-  wikipedia,
-  fantanoReview,
-  path,
-}: AlbumData) {
+export function AlbumPage({ album, artists, tracks, playback, wikipedia }: AlbumData) {
   return (
     <Layout
       title={album.collectionName}
@@ -90,11 +78,11 @@ export function AlbumPage({
             credit={album.artistName}
             artists={artists}
             vt={`artist-${album.artistId}`}
+            variant="link"
           />
 
           <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap gap-3">
-              <PlayAction playback={playback} />
+            <div className="mb-3 flex justify-between gap-3">
               <SaveButton
                 entry={{
                   id: album.collectionId,
@@ -104,18 +92,19 @@ export function AlbumPage({
                   artwork: album.artworkUrl60,
                 }}
               />
-              <ShortUrlButton id={album.collectionId} path={path} />
+
+              <PlayAction playback={playback} />
             </div>
-            <PlatformLinks iconOnly links={albumLinks(album)} />
+
+            <PlatformLinks links={albumLinks(album)} />
           </div>
 
-          <FantanoReview review={fantanoReview} />
           <WikipediaDescription {...wikipedia} />
         </div>
       }
       trailing={
-        <ContentPane label="Track list" className="overflow-x-clip pb-32 lg:h-full">
-          <h2 className="section-divider">tracks</h2>
+        <ContentPane label="Track list" className="overflow-x-clip pb-32">
+          <PaneTitle>tracks</PaneTitle>
 
           <div className="flex w-full flex-col gap-3">
             {tracks.map((track, i) => (
@@ -134,39 +123,5 @@ export function AlbumPage({
         </ContentPane>
       }
     />
-  );
-}
-
-function FantanoReview({ review }: { review: AlbumData["fantanoReview"] }) {
-  return (
-    <AsyncContent<{ excerpt: string | null; url: string } | undefined>
-      promise={review}
-      sample={{
-        excerpt:
-          "An album full of distinctive sounds and memorable moments, with plenty to discover across its tracks. Each listen reveals another detail in the music.",
-        url: "https://theneedledrop.com/",
-      }}
-      label="Loading The Needle Drop review"
-    >
-      {(found) =>
-        found?.excerpt ? (
-          <figure className="mt-3 border-l-2 border-current/25 pl-4">
-            <blockquote cite={found.url} className="inline italic">
-              <p className="inline whitespace-pre-line">“{found.excerpt.trim()}”</p>
-            </blockquote>
-            <figcaption>
-              <a
-                href={found.url}
-                target="_blank"
-                rel="noreferrer"
-                className="underline opacity-50 hover:opacity-100"
-              >
-                theneedledrop.com
-              </a>
-            </figcaption>
-          </figure>
-        ) : null
-      }
-    </AsyncContent>
   );
 }

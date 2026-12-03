@@ -90,7 +90,7 @@ export function Layout({
               // the header title has it once scrolled, two of the same name break the transition
               style={{ viewTransitionName: atTop ? titleVt : undefined }}
               className={cn(
-                "mt-6 mb-3 text-4xl text-balance [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] max-md:mt-7 md:text-5xl",
+                "mt-6 text-4xl font-bold text-balance [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] max-md:mt-7 md:text-5xl",
                 titleClassName,
               )}
             >
@@ -108,6 +108,15 @@ export function Layout({
 }
 
 // the `trailing` pane of a two-column layout
+// the heading of a content pane, like "discography" or "tracks"
+export function PaneTitle({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <h2 className={cn("flex h-9 shrink-0 items-center text-xl font-semibold", className)}>
+      {children}
+    </h2>
+  );
+}
+
 export function ContentPane({
   label,
   className,

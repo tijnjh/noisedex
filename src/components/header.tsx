@@ -2,6 +2,7 @@ import { useGenreFilters } from "#hooks/use-genre-filters";
 import { playOnHoverAtom } from "#lib/playback";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { cn } from "cn";
+import { hapticTrigger } from "ios-haptics";
 import { useAtom } from "jotai";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
@@ -38,7 +39,10 @@ export function Header({ collapsed, ...titleProps }: HeaderProps) {
       <SearchBar />
 
       <div className="flex items-center justify-end gap-3 max-md:hidden">
-        <label className="flex h-full cursor-pointer items-center gap-3 select-none pointer-coarse:hidden">
+        <label
+          data-cuelume-toggle
+          className="flex h-full cursor-pointer items-center gap-3 select-none pointer-coarse:hidden"
+        >
           play on hover
           <Switch checked={playOnHover} onCheckedChange={setPlayOnHover} />
         </label>
@@ -189,7 +193,12 @@ function SearchBar() {
         }
       />
 
-      <button type="submit" aria-label="Search" className="btn-inverse size-9 justify-center px-0">
+      <button
+        data-cuelume-tap
+        type="submit"
+        aria-label="Search"
+        className="btn-inverse size-9 justify-center px-0"
+      >
         <SearchIcon className="size-5 shrink-0" aria-hidden="true" />
       </button>
     </form>
@@ -214,6 +223,8 @@ function SortButton({ filters }: { filters: ReturnType<typeof useGenreFilters> }
     <>
       <button
         {...props}
+        ref={hapticTrigger}
+        data-cuelume-select
         type="button"
         onClick={filters.cycleSort}
         aria-label={`Sorted by ${filters.sort.value}; sort by ${filters.nextSort.value}`}

@@ -16,7 +16,6 @@ NOT VIBECODED -- 100% human slop
 - [itunes](https://www.apple.com/itunes/): search, artist discographies, albums, tracks, artwork and audio previews
 - [spotify](https://open.spotify.com): artist lookup and metadata
 - [wikipedia](https://en.wikipedia.org): artist and album descriptions, and genre context
-- [the needle drop](https://theneedledrop.com): review links from a local index
 
 noisedex links to last.fm, bandcamp, AOTY and RYM, but gets no data from them
 
