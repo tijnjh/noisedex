@@ -1,13 +1,15 @@
 import { IconSwap } from "#components/icon-swap";
 import { CheckIcon } from "#components/icons/CheckIcon";
 import { Link2Icon } from "#components/icons/Link2Icon";
+import { usePopover } from "#components/popover";
 import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import { hapticTrigger } from "ios-haptics";
 import { useState } from "react";
-import { TextMorph } from "torph/react";
 
 export function ShortUrlButton({ id, path }: { id: number; path: string }) {
   const [copied, setCopied] = useState(false);
+  const label = copied ? "copied" : "copy short url";
+  const { props, popover } = usePopover(<p>{label}</p>, { size: "w-max" });
 
   const shortPath = `/${encodeItunesId(id)}`;
   if (shortPath === path) return;
@@ -19,15 +21,23 @@ export function ShortUrlButton({ id, path }: { id: number; path: string }) {
   }
 
   return (
-    <button ref={hapticTrigger} type="button" onClick={copy} className="btn shrink-0 self-start">
-      <IconSwap
-        swapped={copied}
-        from={<Link2Icon className="size-5" />}
-        to={<CheckIcon className="size-5" />}
-      />
-      <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
-        {copied ? "copied" : "copy short url"}
-      </TextMorph>
-    </button>
+    <>
+      <button
+        {...props}
+        ref={hapticTrigger}
+        type="button"
+        onClick={copy}
+        aria-label={copied ? "Short url copied" : "Copy short url"}
+        className="btn size-9 shrink-0 justify-center self-start px-0"
+      >
+        <IconSwap
+          swapped={copied}
+          from={<Link2Icon className="size-5" />}
+          to={<CheckIcon className="size-5" />}
+        />
+      </button>
+
+      {popover}
+    </>
   );
 }
