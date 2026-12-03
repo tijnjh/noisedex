@@ -12,6 +12,7 @@ export function getRouter() {
     defaultViewTransition: true,
     scrollRestoration: true,
     scrollRestorationBehavior: "instant",
+    pathParamsAllowedCharacters: [":"],
     scrollToTopSelectors: scrollRegionSelectors,
   });
 }

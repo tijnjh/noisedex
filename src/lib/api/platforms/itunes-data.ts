@@ -33,3 +33,25 @@ export function parseItunesId(value: string) {
 
   return id;
 }
+
+export function nameSlug(name: string) {
+  return name
+    .normalize("NFD")
+    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+    .normalize("NFC")
+    .replace(/\(.*?\)/g, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export function idSegment(id: number, name: string) {
+  const slug = nameSlug(name);
+  return slug ? `${encodeItunesId(id)}:${slug}` : encodeItunesId(id);
+}
+
+export function parseIdSegment(segment: string) {
+  const colon = segment.indexOf(":");
+  if (colon === -1) return { id: parseItunesId(segment), named: false };
+  return { id: parseItunesId(segment.slice(0, colon)), named: colon < segment.length - 1 };
+}

@@ -33,9 +33,9 @@ export function MusicChip({
             }
       }
       subtitle={subtitle}
-      to="/$itunesId"
+      to="/$artist"
       params={{
-        itunesId: encodeItunesId(track?.trackId ?? music.collectionId),
+        artist: encodeItunesId(track?.trackId ?? music.collectionId),
       }}
     >
       {title}

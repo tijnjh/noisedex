@@ -5,6 +5,7 @@ import { ContentPane, Layout } from "#components/layout";
 import { PlatformLinks } from "#components/platform-links";
 import { PlayAction } from "#components/play-action";
 import { SaveButton } from "#components/save-button";
+import { ShortUrlButton } from "#components/short-url-button";
 import { ExplicitBadge, TrackRow } from "#components/track-row";
 import { usePopover } from "#components/popover";
 import * as $itunes from "#lib/api/platforms/itunes";
@@ -19,7 +20,7 @@ import { formatMillis, isoDuration } from "#lib/utils";
 import { Link } from "@tanstack/react-router";
 import type { ResultMusicTrack } from "itunes-store-api";
 
-type TrackData = ReturnType<typeof loadTrack>;
+type TrackData = ReturnType<typeof loadTrack> & { path: string };
 
 export function loadTrack({ track }: { track: ResultMusicTrack }) {
   return {
@@ -56,7 +57,7 @@ export async function trackHead(data: TrackData) {
     ]
       .filter(Boolean)
       .join("\n\n"),
-    path: `/${encodeItunesId(data.track.trackId)}`,
+    path: data.path,
     artwork,
     type: "music.song",
     jsonLd: {
@@ -76,7 +77,7 @@ export async function trackHead(data: TrackData) {
   });
 }
 
-export function TrackPage({ track, artists, playback, albumTracks }: TrackData) {
+export function TrackPage({ track, artists, playback, albumTracks, path }: TrackData) {
   // a single has no album page of its own, so its track page stands in for it
   const isSingle = isSingleRelease(track.collectionName, track.trackCount);
 
@@ -109,6 +110,7 @@ export function TrackPage({ track, artists, playback, albumTracks }: TrackData) 
                   artwork: track.artworkUrl60,
                 }}
               />
+              <ShortUrlButton id={track.trackId} path={path} />
             </div>
             <PlatformLinks iconOnly links={trackLinks(track)} />
           </div>
@@ -173,8 +175,8 @@ export function TrackPage({ track, artists, playback, albumTracks }: TrackData) 
             <>
               <h2 className="mt-6 section-divider">from the album</h2>
               <Chip
-                to="/$itunesId"
-                params={{ itunesId: encodeItunesId(track.collectionId) }}
+                to="/$artist"
+                params={{ artist: encodeItunesId(track.collectionId) }}
                 artwork={track.artworkUrl60}
                 subtitle={`${track.trackCount} ${track.trackCount === 1 ? "track" : "tracks"}`}
                 vt={{
@@ -247,8 +249,8 @@ function HiddenTracks({
 }) {
   return (
     <Link
-      to="/$itunesId"
-      params={{ itunesId: encodeItunesId(albumId) }}
+      to="/$artist"
+      params={{ artist: encodeItunesId(albumId) }}
       className="btn border-dashed bg-transparent text-sm opacity-70 hover:opacity-100"
     >
       <span aria-hidden="true">⋯</span>

@@ -14,7 +14,8 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ItunesIdIndexRouteImport } from './routes/$itunesId/index'
+import { Route as ArtistIndexRouteImport } from './routes/$artist/index'
+import { Route as ArtistReleaseRouteImport } from './routes/$artist/$release'
 import { Route as GenreSlugRouteImport } from './routes/genre.$slug'
 import { Route as SitemapsArtistsChar123pageChar125DotxmlRouteImport } from './routes/sitemaps/artists-{$page}[.]xml'
 import { Route as SitemapsPagesDotxmlRouteImport } from './routes/sitemaps/pages[.]xml'
@@ -44,9 +45,14 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ItunesIdIndexRoute = ItunesIdIndexRouteImport.update({
-  id: '/$itunesId/',
-  path: '/$itunesId/',
+const ArtistIndexRoute = ArtistIndexRouteImport.update({
+  id: '/$artist/',
+  path: '/$artist/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtistReleaseRoute = ArtistReleaseRouteImport.update({
+  id: '/$artist/$release',
+  path: '/$artist/$release',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GenreSlugRoute = GenreSlugRouteImport.update({
@@ -72,10 +78,11 @@ export interface FileRoutesByFullPath {
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$artist/$release': typeof ArtistReleaseRoute
   '/genre/$slug': typeof GenreSlugRoute
   '/sitemaps/artists-{$page}.xml': typeof SitemapsArtistsChar123pageChar125DotxmlRoute
   '/sitemaps/pages.xml': typeof SitemapsPagesDotxmlRoute
-  '/$itunesId/': typeof ItunesIdIndexRoute
+  '/$artist/': typeof ArtistIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -83,10 +90,11 @@ export interface FileRoutesByTo {
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$artist/$release': typeof ArtistReleaseRoute
   '/genre/$slug': typeof GenreSlugRoute
   '/sitemaps/artists-{$page}.xml': typeof SitemapsArtistsChar123pageChar125DotxmlRoute
   '/sitemaps/pages.xml': typeof SitemapsPagesDotxmlRoute
-  '/$itunesId': typeof ItunesIdIndexRoute
+  '/$artist': typeof ArtistIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,10 +103,11 @@ export interface FileRoutesById {
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$artist/$release': typeof ArtistReleaseRoute
   '/genre/$slug': typeof GenreSlugRoute
   '/sitemaps/artists-{$page}.xml': typeof SitemapsArtistsChar123pageChar125DotxmlRoute
   '/sitemaps/pages.xml': typeof SitemapsPagesDotxmlRoute
-  '/$itunesId/': typeof ItunesIdIndexRoute
+  '/$artist/': typeof ArtistIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -108,10 +117,11 @@ export interface FileRouteTypes {
     | '/saved'
     | '/search'
     | '/sitemap.xml'
+    | '/$artist/$release'
     | '/genre/$slug'
     | '/sitemaps/artists-{$page}.xml'
     | '/sitemaps/pages.xml'
-    | '/$itunesId/'
+    | '/$artist/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -119,10 +129,11 @@ export interface FileRouteTypes {
     | '/saved'
     | '/search'
     | '/sitemap.xml'
+    | '/$artist/$release'
     | '/genre/$slug'
     | '/sitemaps/artists-{$page}.xml'
     | '/sitemaps/pages.xml'
-    | '/$itunesId'
+    | '/$artist'
   id:
     | '__root__'
     | '/'
@@ -130,10 +141,11 @@ export interface FileRouteTypes {
     | '/saved'
     | '/search'
     | '/sitemap.xml'
+    | '/$artist/$release'
     | '/genre/$slug'
     | '/sitemaps/artists-{$page}.xml'
     | '/sitemaps/pages.xml'
-    | '/$itunesId/'
+    | '/$artist/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -142,10 +154,11 @@ export interface RootRouteChildren {
   SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ArtistReleaseRoute: typeof ArtistReleaseRoute
   GenreSlugRoute: typeof GenreSlugRoute
   SitemapsArtistsChar123pageChar125DotxmlRoute: typeof SitemapsArtistsChar123pageChar125DotxmlRoute
   SitemapsPagesDotxmlRoute: typeof SitemapsPagesDotxmlRoute
-  ItunesIdIndexRoute: typeof ItunesIdIndexRoute
+  ArtistIndexRoute: typeof ArtistIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -185,11 +198,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$itunesId/': {
-      id: '/$itunesId/'
-      path: '/$itunesId'
-      fullPath: '/$itunesId/'
-      preLoaderRoute: typeof ItunesIdIndexRouteImport
+    '/$artist/': {
+      id: '/$artist/'
+      path: '/$artist'
+      fullPath: '/$artist/'
+      preLoaderRoute: typeof ArtistIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$artist/$release': {
+      id: '/$artist/$release'
+      path: '/$artist/$release'
+      fullPath: '/$artist/$release'
+      preLoaderRoute: typeof ArtistReleaseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/genre/$slug': {
@@ -222,11 +242,12 @@ const rootRouteChildren: RootRouteChildren = {
   SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ArtistReleaseRoute: ArtistReleaseRoute,
   GenreSlugRoute: GenreSlugRoute,
   SitemapsArtistsChar123pageChar125DotxmlRoute:
     SitemapsArtistsChar123pageChar125DotxmlRoute,
   SitemapsPagesDotxmlRoute: SitemapsPagesDotxmlRoute,
-  ItunesIdIndexRoute: ItunesIdIndexRoute,
+  ArtistIndexRoute: ArtistIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

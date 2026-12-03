@@ -36,8 +36,8 @@ export function TrackRow({
 
       <Link
         {...hover.props}
-        to="/$itunesId"
-        params={{ itunesId: encodeItunesId(track.trackId) }}
+        to="/$artist"
+        params={{ artist: encodeItunesId(track.trackId) }}
         draggable={false}
         aria-current={current ? "page" : undefined}
         className={cn(current ? "btn-inverse" : "btn", "min-w-0 grow gap-3 px-0")}

@@ -4,10 +4,11 @@ import { ContentPane, Layout } from "#components/layout";
 import { PlatformLinks } from "#components/platform-links";
 import { PlayAction } from "#components/play-action";
 import { SaveButton } from "#components/save-button";
+import { ShortUrlButton } from "#components/short-url-button";
 import { TrackRow } from "#components/track-row";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $fantano from "#lib/api/platforms/fantano";
-import { encodeItunesId, getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
+import { getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import { resolveArtistCredit } from "#lib/artist-credit";
 import { musicHead } from "#lib/head";
@@ -18,7 +19,7 @@ import { isoDuration } from "#lib/utils";
 import type { ResultAlbum, ResultMusicTrack } from "itunes-store-api";
 import { Fragment } from "react";
 
-type AlbumData = ReturnType<typeof loadAlbum>;
+type AlbumData = ReturnType<typeof loadAlbum> & { path: string };
 
 // unawaited promises stream in after the page
 export function loadAlbum({ album, tracks }: { album: ResultAlbum; tracks: ResultMusicTrack[] }) {
@@ -38,13 +39,13 @@ export function loadAlbum({ album, tracks }: { album: ResultAlbum; tracks: Resul
   };
 }
 
-export function albumHead({ album, tracks }: AlbumData) {
+export function albumHead({ album, tracks, path }: AlbumData) {
   const artwork = getBigItunesArtwork(album);
 
   return musicHead({
     title: `${album.collectionName} by ${album.artistName}`,
     description: tracks.map((t) => `${t.trackNumber}. ${t.trackName}`).join("\n"),
-    path: `/${encodeItunesId(album.collectionId)}`,
+    path,
     artwork,
     type: "music.album",
     jsonLd: {
@@ -72,6 +73,7 @@ export function AlbumPage({
   playback,
   wikipedia,
   fantanoReview,
+  path,
 }: AlbumData) {
   return (
     <Layout
@@ -102,6 +104,7 @@ export function AlbumPage({
                   artwork: album.artworkUrl60,
                 }}
               />
+              <ShortUrlButton id={album.collectionId} path={path} />
             </div>
             <PlatformLinks iconOnly links={albumLinks(album)} />
           </div>
