@@ -18,7 +18,7 @@ export function ArtistChip({
       vt={vt ? { title: vt } : undefined}
       note={releases && releases > 1 ? `×${releases}` : undefined}
       {...(artistId
-        ? linkOptions({ to: "/$itunesId", params: { itunesId: encodeItunesId(artistId) } })
+        ? linkOptions({ to: "/$artist", params: { artist: encodeItunesId(artistId) } })
         : { ...linkOptions({ to: "/search", search: { q: name, lucky: true } }), rel: "nofollow" })}
     >
       {name}

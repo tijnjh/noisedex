@@ -85,8 +85,8 @@ function SavedChip({ entry, onRemove }: { entry: SavedEntry; onRemove: () => voi
 
   return (
     <Chip
-      to="/$itunesId"
-      params={{ itunesId: encodeItunesId(entry.id) }}
+      to="/$artist"
+      params={{ artist: encodeItunesId(entry.id) }}
       artwork={entry.artwork}
       subtitle={subtitle}
       trailing={

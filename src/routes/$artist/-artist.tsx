@@ -6,12 +6,12 @@ import { MusicChip } from "#components/music-chip";
 import { PlayAction } from "#components/play-action";
 import { PlatformLinks } from "#components/platform-links";
 import { SaveButton } from "#components/save-button";
+import { ShortUrlButton } from "#components/short-url-button";
 import { Section } from "#components/section";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
 import type { Genre } from "#lib/api/platforms/everynoise-data";
 import * as $itunes from "#lib/api/platforms/itunes";
-import { encodeItunesId } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import type { WikipediaSummary } from "#lib/api/platforms/wikipedia";
 import { getCollaborators, type Collaborator } from "#lib/collaborators";
@@ -34,9 +34,9 @@ import { cn } from "cn";
 import { useState } from "react";
 import { TextMorph } from "torph/react";
 
-const musicRoute = getRouteApi("/$itunesId/");
+const musicRoute = getRouteApi("/$artist/");
 
-type ArtistData = ReturnType<typeof loadArtist>;
+type ArtistData = ReturnType<typeof loadArtist> & { path: string };
 
 interface ArtistGenres {
   // everynoise genres, with a color and a preview
@@ -101,7 +101,7 @@ export function loadArtist({
   };
 }
 
-export async function artistHead({ artist, genres }: ArtistData) {
+export async function artistHead({ artist, genres, path }: ArtistData) {
   const description = `browse albums, tracks, and genres for ${artist.artistName}`;
 
   // only crawlers render on the server, and embeds like discord only read the head
@@ -112,7 +112,7 @@ export async function artistHead({ artist, genres }: ArtistData) {
   return pageHead({
     title: `${artist.artistName} discography`,
     description: names.length ? `${description}\n${names.join(", ")}` : description,
-    path: `/${encodeItunesId(artist.artistId)}`,
+    path,
   });
 }
 
@@ -123,6 +123,7 @@ export function ArtistPage({
   wikipedia,
   genres,
   playback,
+  path,
 }: ArtistData) {
   return (
     <Layout
@@ -141,6 +142,7 @@ export function ArtistPage({
               <SaveButton
                 entry={{ id: artist.artistId, kind: "artist", title: artist.artistName }}
               />
+              <ShortUrlButton id={artist.artistId} path={path} />
             </div>
             <PlatformLinks iconOnly links={artistLinks(artist.artistName, artist.artistId)} />
           </div>

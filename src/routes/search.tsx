@@ -38,8 +38,8 @@ export const Route = createFileRoute("/search")({
 
       if (topArtist) {
         throw redirect({
-          to: "/$itunesId",
-          params: { itunesId: encodeItunesId(topArtist.artistId) },
+          to: "/$artist",
+          params: { artist: encodeItunesId(topArtist.artistId) },
           replace: true,
         });
       }
@@ -72,8 +72,8 @@ function RouteComponent() {
             <Chip
               key={artist.artistId}
               vt={{ title: `artist-${artist.artistId}` }}
-              to="/$itunesId"
-              params={{ itunesId: encodeItunesId(artist.artistId) }}
+              to="/$artist"
+              params={{ artist: encodeItunesId(artist.artistId) }}
             >
               {artist.artistName}
             </Chip>

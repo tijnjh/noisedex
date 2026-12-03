@@ -123,7 +123,7 @@ function ArtistChip({ artist }: { artist: Artist }) {
       hover={hover}
       color={artist.style.color}
       {...(artist.itunesId
-        ? linkOptions({ to: "/$itunesId", params: { itunesId: encodeItunesId(artist.itunesId) } })
+        ? linkOptions({ to: "/$artist", params: { artist: encodeItunesId(artist.itunesId) } })
         : // not matched to itunes yet, so jump to the top search result
           {
             ...linkOptions({ to: "/search", search: { q: artist.artistName, lucky: true } }),
