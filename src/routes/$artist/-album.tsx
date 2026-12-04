@@ -5,7 +5,6 @@ import { PlayAction } from "#components/play-action";
 import { SaveButton } from "#components/save-button";
 import { TrackRow } from "#components/track-row";
 import { WikipediaDescription } from "#components/wikipedia-description";
-import { useMediaQuery } from "#hooks/use-media-query";
 import { getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import { resolveArtistCredit } from "#lib/artist-credit";
@@ -64,11 +63,6 @@ export function albumHead({ album, tracks, path }: AlbumData) {
 }
 
 export function AlbumPage({ album, artists, tracks, playback, wikipedia }: AlbumData) {
-  // the article loads late, and most albums have none (5 of 6 in a sample). so it goes where it
-  // pushes nothing when it shows up: last in the sidebar, or under the tracks in one column
-  const twoColumns = useMediaQuery("(width >= 64rem)", true);
-  const description = <WikipediaDescription {...wikipedia} placeholder={false} />;
-
   return (
     <Layout
       title={album.collectionName}
@@ -105,7 +99,9 @@ export function AlbumPage({ album, artists, tracks, playback, wikipedia }: Album
             <PlatformLinks links={albumLinks(album)} />
           </div>
 
-          {twoColumns && description}
+          {/* no placeholder: most albums have no article (5 of 6 in a sample), and there it
+              collapsed and pulled the tracks up */}
+          <WikipediaDescription {...wikipedia} placeholder={false} />
         </div>
       }
       trailing={
@@ -126,8 +122,6 @@ export function AlbumPage({ album, artists, tracks, playback, wikipedia }: Album
           </div>
 
           <p className="text-sm opacity-60">released {formatReleaseDate(album.releaseDate)}</p>
-
-          {!twoColumns && <div className="mt-3 flex flex-col gap-6">{description}</div>}
         </ContentPane>
       }
     />
