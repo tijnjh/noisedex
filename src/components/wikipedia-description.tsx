@@ -5,7 +5,7 @@ import type { WikipediaSummary } from "#lib/api/platforms/wikipedia";
 import { cn } from "cn";
 import { hapticTrigger } from "ios-haptics";
 import { TextMorph } from "torph/react";
-import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, useId, useLayoutEffect, useRef, useState } from "react";
 
 const sampleArticle: WikipediaSummary = {
   title: "Wikipedia description",
@@ -18,14 +18,23 @@ export function WikipediaDescription({
   summary,
   genres,
   hideImage = false,
+  placeholder = true,
 }: {
   summary: Promise<WikipediaSummary | null>;
   genres?: Promise<string[]>;
   hideImage?: boolean;
+  // a skeleton holds the place of the article while it loads. most albums and genres have no
+  // article (5 of 6 albums and 2 of 3 genres in a sample), so there the skeleton collapsed on most
+  // pages: with false they show nothing until the article loads
+  placeholder?: boolean;
 }) {
   return (
     <>
-      <AsyncContent promise={summary} sample={sampleArticle} label="Loading Wikipedia description">
+      <AsyncContent
+        promise={summary}
+        sample={placeholder ? sampleArticle : undefined}
+        label="Loading Wikipedia description"
+      >
         {(article) =>
           article && (
             <Article
@@ -39,7 +48,7 @@ export function WikipediaDescription({
       {genres && (
         <AsyncContent
           promise={genres}
-          sample={["alternative rock", "indie rock"]}
+          sample={placeholder ? ["alternative rock", "indie rock"] : undefined}
           label="Loading Wikipedia genres"
         >
           {(names) => <GenreList title="genres from wikipedia" names={names} />}
@@ -58,12 +67,13 @@ function Article({ article }: { article: WikipediaSummary }) {
   const narrowRef = useRef<HTMLParagraphElement>(null);
   const fullRef = useRef<HTMLParagraphElement>(null);
 
-  useEffect(() => {
+  // measured before the first paint too, so a short text never shows the toggle for a frame
+  useLayoutEffect(() => {
     const narrow = narrowRef.current;
     const full = fullRef.current;
     if (!narrow || !full) return;
 
-    const observer = new ResizeObserver(() => {
+    const measure = () => {
       const style = getComputedStyle(narrow);
       const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
       setHeights({
@@ -71,8 +81,10 @@ function Article({ article }: { article: WikipediaSummary }) {
         full: full.clientHeight,
         line,
       });
-    });
+    };
 
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(narrow);
     observer.observe(full);
     return () => observer.disconnect();
@@ -119,27 +131,30 @@ function Article({ article }: { article: WikipediaSummary }) {
               setClamped(true);
           }}
         >
-          <p className={cn("whitespace-pre-line", clamped && "line-clamp-4")}>{article.extract}</p>
+          <p className={cn("wrap-break-word whitespace-pre-line", clamped && "line-clamp-4")}>
+            {article.extract}
+          </p>
         </div>
 
         {/* invisible copies that measure the text at its collapsed and expanded widths */}
         <div aria-hidden className="pointer-events-none invisible absolute inset-0 overflow-hidden">
           <div data-measure="narrow" className="absolute inset-x-0 top-0">
-            <p ref={narrowRef} className="whitespace-pre-line">
+            <p ref={narrowRef} className="wrap-break-word whitespace-pre-line">
               {article.extract}
             </p>
           </div>
           <p
             ref={fullRef}
             data-measure="full"
-            className="absolute inset-x-0 top-0 whitespace-pre-line"
+            className="absolute inset-x-0 top-0 wrap-break-word whitespace-pre-line"
           >
             {article.extract}
           </p>
         </div>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 max-md:flex-row-reverse max-md:[&>a]:mr-auto">
+      {/* as tall as the toggle, also when a short text has none */}
+      <div className="mt-2 flex min-h-control flex-wrap items-center gap-x-4 gap-y-2 max-md:flex-row-reverse max-md:[&>a]:mr-auto">
         {(overflows || open) && (
           <button
             ref={hapticTrigger}
@@ -157,17 +172,19 @@ function Article({ article }: { article: WikipediaSummary }) {
               )}
               aria-hidden="true"
             />
-            <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
-              {open ? "show less" : "show more"}
-            </TextMorph>
+            {/* the wider label holds the cell, so the button keeps its width and the link next
+                to it stays put */}
+            <span className="grid *:col-start-1 *:row-start-1">
+              <span aria-hidden="true" className="invisible">
+                show more
+              </span>
+              <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">
+                {open ? "show less" : "show more"}
+              </TextMorph>
+            </span>
           </button>
         )}
-        <a
-          href={article.url}
-          target="_blank"
-          rel="noreferrer"
-          className="w-fit underline opacity-80 hover:opacity-100"
-        >
+        <a href={article.url} target="_blank" rel="noreferrer" className="link">
           read more on wikipedia
         </a>
       </div>

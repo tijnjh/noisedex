@@ -44,7 +44,7 @@ function RouteComponent() {
           // domMax adds the layout animations that slide the remaining chips into place
           <LazyMotion features={loadLayoutFeatures} strict>
             <MotionConfig reducedMotion="user">
-              <div className="relative grid grid-cols-1 gap-3 md:cool-grid">
+              <div className="relative grid grid-cols-1 gap-3 md:cool-grid md:[--spacing-grid-min:18rem]">
                 <AnimatePresence
                   initial={false}
                   mode="popLayout"

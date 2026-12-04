@@ -1,17 +1,22 @@
 import { InteractionSounds } from "#components/interaction-sounds";
 import { AccentHead } from "#components/accent-head";
+import { DataToggle } from "#components/dev/data-toggle";
 import { NowPlayingAudio } from "#components/now-playing-audio";
 import { NavigationSpinner } from "#components/navigation-spinner";
 import { usePageAccent } from "#hooks/use-page-accent";
 import { siteName } from "#lib/constants";
+import { keepDataMode } from "#lib/dev/data-mode";
 import styleCss from "../style.css?url";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { Provider } from "jotai";
-import { domAnimation, LazyMotion } from "motion/react";
+import { domAnimation, LazyMotion, MotionConfig, type Transition } from "motion/react";
 import type { CSSProperties } from "react";
 import { SkulletProvider } from "skullet/react";
 
 export const Route = createRootRoute({
+  // dev only: links and redirects keep the worst-case data mode, see #lib/dev/data-mode
+  search: { middlewares: import.meta.env.DEV ? [keepDataMode] : [] },
+
   head: () => ({
     meta: [
       {
@@ -46,6 +51,9 @@ export const Route = createRootRoute({
   component: RootComponent,
 });
 
+// the strong ease-out of the app (--ease-out in style.css)
+const motionDefault: Transition = { duration: 0.2, ease: [0.23, 1, 0.32, 1] };
+
 function RootComponent() {
   const { color, background, middle } = usePageAccent();
 
@@ -78,15 +86,21 @@ function RootComponent() {
               style={{ "--theme-color": color } as CSSProperties}
             />
 
-            <LazyMotion features={domAnimation} strict>
-              <SkulletProvider mode="system">
-                <Outlet />
-              </SkulletProvider>
-            </LazyMotion>
+            {/* without a transition of its own, motion used 300ms on a weak curve; and with
+                reduced motion on, sizes and transforms now change at once */}
+            <MotionConfig reducedMotion="user" transition={motionDefault}>
+              <LazyMotion features={domAnimation} strict>
+                <SkulletProvider mode="system">
+                  <Outlet />
+                </SkulletProvider>
+              </LazyMotion>
+            </MotionConfig>
 
             <NowPlayingAudio />
             <InteractionSounds />
           </div>
+
+          {import.meta.env.DEV && <DataToggle />}
 
           <Scripts />
         </body>

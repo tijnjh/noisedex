@@ -34,6 +34,9 @@ export function useGenreFilters() {
       }),
       replace: true,
       resetScroll: false,
+      // each key press and each sort click comes here. a view transition faded the whole page every
+      // time, and a click during the fade went to the transition, so quick sort clicks got lost
+      viewTransition: false,
     });
   }
 

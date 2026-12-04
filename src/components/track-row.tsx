@@ -15,6 +15,10 @@ export function ExplicitBadge() {
   );
 }
 
+// in digits: the last track on the disc, or this one if the count is off
+const numberWidth = ({ trackCount, trackNumber }: ResultMusicTrack) =>
+  Math.max(2, String(trackCount || "").length, String(trackNumber || "").length);
+
 export function TrackRow({
   track,
   current = false,
@@ -37,7 +41,11 @@ export function TrackRow({
         aria-current={current ? "page" : undefined}
         className={cn(current ? "btn-inverse" : "btn", "min-w-0 grow gap-3 pr-0 pl-3")}
       >
-        <span className="w-[2ch] shrink-0 text-sm tabular-nums opacity-50">
+        {/* as wide as the last number on the disc, so the titles line up and 100+ still fits */}
+        <span
+          className="shrink-0 text-sm tabular-nums opacity-50"
+          style={{ width: `${numberWidth(track)}ch` }}
+        >
           {track.trackNumber}
         </span>
 

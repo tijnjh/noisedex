@@ -1,6 +1,6 @@
 import { useGenreFilters } from "#hooks/use-genre-filters";
 import { playOnHoverAtom } from "#lib/playback";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, useMatch, useNavigate } from "@tanstack/react-router";
 import { cn } from "cn";
 import { hapticTrigger } from "ios-haptics";
 import { useAtom } from "jotai";
@@ -28,7 +28,8 @@ export function Header({ collapsed, ...titleProps }: HeaderProps) {
   const [playOnHover, setPlayOnHover] = useAtom(playOnHoverAtom);
 
   return (
-    <header className="grid grid-cols-1 gap-3 p-3 max-md:order-last md:grid-cols-4">
+    // on phones this is the bottom bar, so it keeps clear of the home indicator
+    <header className="grid grid-cols-1 gap-3 p-3 max-md:order-last max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] md:grid-cols-4">
       <div className="flex items-center gap-3 truncate">
         <Logo collapsed={collapsed} />
         <PageTitle {...titleProps} />
@@ -74,11 +75,16 @@ function Logo({ collapsed = false }: { collapsed?: boolean }) {
   const expanded = !collapsed || isHovering;
 
   return (
-    <Link to="/" className="text-2xl hover:opacity-75">
+    <Link
+      to="/"
+      className="text-2xl transition-opacity duration-100 ease-out hover:opacity-75 active:opacity-50"
+    >
+      {/* a mouse only: a tap fires mouseenter too, and the logo stayed open until the next tap
+          somewhere else */}
       <div
         className="group flex *:overflow-hidden"
-        onMouseEnter={() => setIsHovering(true)}
-        onMouseLeave={() => setIsHovering(false)}
+        onPointerEnter={(event) => event.pointerType === "mouse" && setIsHovering(true)}
+        onPointerLeave={(event) => event.pointerType === "mouse" && setIsHovering(false)}
       >
         <span style={{ viewTransitionName: "header-title-n" }}>
           <LogoGlyph part="n" />
@@ -151,8 +157,12 @@ function PageTitle({ title, titleClassName, titleVt }: HeaderProps) {
 
 // on the homepage the search bar doubles as the genre filter
 function SearchBar() {
-  const isHomepage = useLocation({
-    select: (location) => location.pathname === "/",
+  // the route that renders this header, not the location: the location changes when a navigation
+  // starts, so the bar changed to the shape of the next page while the old page still showed
+  const isHomepage = useMatch({
+    strict: false,
+    shouldThrow: false,
+    select: (match) => match.routeId === "/",
   });
   const filters = useGenreFilters();
   const navigate = useNavigate();
@@ -188,6 +198,7 @@ function SearchBar() {
         enterKeyHint="search"
         autoCapitalize="none"
         autoCorrect="off"
+        spellCheck={false}
         placeholder={
           isHomepage ? "filter genres, enter to search" : "look up an artist, album, or track"
         }

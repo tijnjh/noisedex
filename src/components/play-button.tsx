@@ -40,7 +40,7 @@ export function PlayButton({
       ref={hapticTrigger}
       data-cuelume-toggle
       className={cn(className, "shrink-0 justify-center", !label && "size-9")}
-      style={{ backgroundColor: color }}
+      style={color ? { backgroundColor: color, color: textOn(color) } : undefined}
       disabled={!track.url}
       onClick={() => setNowPlaying(isThisTrackPlaying ? undefined : track)}
     >
@@ -60,6 +60,11 @@ export function PlayButton({
     </button>
   );
 }
+
+// white text on a dark background, black on a light one (oklch lightness 0.6 is about where the
+// contrast of the two is equal). browsers without relative colors keep the inherited text color
+const textOn = (background: string) =>
+  `oklch(from ${background} clamp(0, (0.6 - l) * 1000, 1) 0 0)`;
 
 export function TrackCard({ track, note }: { track: PlaybackTrack; note?: string }) {
   return (

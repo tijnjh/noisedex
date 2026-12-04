@@ -1,16 +1,137 @@
 @import "tailwindcss";
 @import "tailwind-color-pairings";
 
+/* hover styles only for a mouse or trackpad. some touch screens report hover too, and there a tap
+   leaves :hover stuck on what was tapped */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --spacing-control: 2.25rem;
   --spacing-grid-gap: 0.75rem;
   --spacing-grid-min: 12rem;
 
-  --font-sans: MonoLisaText, system-ui, sans-serif;
+  --font-sans:
+    MonoLisaText, "MonoLisaText Arial", "MonoLisaText Roboto", "MonoLisaText DejaVu", system-ui,
+    sans-serif;
   --font-mono: MonoLisaCode, monospace;
 
-  /* replaces tailwind's weaker built-in ease-out */
+  /* replace the weaker built-in curves of tailwind */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* page navigations (see router.ts): the named elements, like a title or an artwork, move with the
+   ease-in-out, and the page itself fades with the ease-out */
+::view-transition-group(*) {
+  animation-timing-function: var(--ease-in-out);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-timing-function: var(--ease-out);
+}
+
+/* reduced motion: the page only fades, and nothing moves to its new place */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    view-transition-name: none !important;
+  }
+}
+
+/* until MonoLisaText loads, the page lays out in a local font that is scaled to take the same
+   space, so the text doesnt move when it swaps. size-adjust is the width of MonoLisaText over the
+   width of the local font: for regular, measured on wikipedia text and the lowercase UI (they
+   wrap and sit in rows), for bold on capitalized names (the page titles). the ascent and descent
+   are those of MonoLisaText (1.04 and 0.34) divided by the size-adjust. same unicode-range as
+   MonoLisaText, so other scripts still go to system-ui */
+@font-face {
+  font-family: "MonoLisaText Arial";
+  src:
+    local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"),
+    local("LiberationSans");
+  font-weight: 1 549;
+  size-adjust: 113.5%;
+  ascent-override: 91.63%;
+  descent-override: 29.96%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "MonoLisaText Arial";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"),
+    local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 550 1000;
+  size-adjust: 105.4%;
+  ascent-override: 98.67%;
+  descent-override: 32.26%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* android */
+@font-face {
+  font-family: "MonoLisaText Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  font-weight: 1 549;
+  size-adjust: 113.9%;
+  ascent-override: 91.31%;
+  descent-override: 29.85%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "MonoLisaText Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 550 1000;
+  size-adjust: 112.4%;
+  ascent-override: 92.53%;
+  descent-override: 30.25%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* linux without liberation sans */
+@font-face {
+  font-family: "MonoLisaText DejaVu";
+  src: local("DejaVu Sans"), local("DejaVuSans");
+  font-weight: 1 549;
+  size-adjust: 99.9%;
+  ascent-override: 104.1%;
+  descent-override: 34.03%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "MonoLisaText DejaVu";
+  src: local("DejaVu Sans Bold"), local("DejaVuSans-Bold");
+  font-weight: 550 1000;
+  size-adjust: 90.04%;
+  ascent-override: 115.5%;
+  descent-override: 37.76%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @utility grid-metrics {
@@ -28,6 +149,24 @@ dt {
 
 dd {
   @apply border-b border-zinc-950-50/10 py-2 text-right;
+}
+
+/* the page title in the sidebar. it is trimmed to the ascent, not to the cap height: the fallback
+   fonts above copy the ascent of MonoLisaText but not its cap height, so the title keeps its
+   height when the font swaps. the margin takes off the space between the ascent and the
+   capitals of MonoLisaText (1.04em - 0.70em), so the capitals stay where a cap trim puts them */
+[data-page-title] {
+  --title-gap: 1.75rem;
+  margin-top: var(--title-gap);
+
+  @media (width >= 48rem) {
+    --title-gap: 1.5rem;
+  }
+
+  @supports (text-box: trim-both text alphabetic) {
+    text-box: trim-both text alphabetic;
+    margin-top: calc(var(--title-gap) - 0.34em);
+  }
 }
 
 /* async content that renders nothing still leaves its skeleton wrapper, which would take a gap in flex stacks */
@@ -61,17 +200,18 @@ dd {
 
 @utility btn {
   @apply surface cursor-pointer flex h-control items-center gap-2 px-3;
+  /* the press answers at once (ease-out), the colors of hover and selection blend (ease) */
   transition:
     transform 160ms var(--ease-out),
-    color 150ms var(--ease-out),
-    background-color 150ms var(--ease-out),
-    border-color 150ms var(--ease-out);
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
 
   &:active:not(:disabled):not([aria-disabled="true"]) {
     transform: scale(0.97);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled):not([aria-disabled="true"]) {
       @apply border-(--page-accent);
     }
@@ -89,15 +229,17 @@ dd {
   color: var(--surface-selected-text);
   background: var(--surface-selected);
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled):not([aria-disabled="true"]) {
       background: var(--surface-selected-hover);
     }
   }
 }
 
+/* dims while pressed: without the tap highlight, a touch gets no other feedback */
 @utility link {
-  @apply w-fit underline opacity-80 hover:opacity-100;
+  @apply w-fit underline opacity-80 hover:opacity-100 active:opacity-50;
+  transition: opacity 100ms var(--ease-out);
 }
 
 input,
@@ -114,9 +256,9 @@ input,
   .btn,
   .btn-inverse {
     transition:
-      color 150ms var(--ease-out),
-      background-color 150ms var(--ease-out),
-      border-color 150ms var(--ease-out);
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
 
     &:active:not(:disabled):not([aria-disabled="true"]) {
       transform: none;
@@ -130,7 +272,8 @@ input,
   transition:
     opacity 300ms var(--ease-out),
     translate 300ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 50ms);
+  /* each next item waits a bit less (0, 50, 90, 120ms), so the group settles as one, not in steps */
+  transition-delay: calc(var(--i, 0) * (55ms - var(--i, 0) * 5ms));
 
   @starting-style {
     opacity: 0;
@@ -226,10 +369,19 @@ body {
   padding-left: env(safe-area-inset-left, 0px);
 }
 
+/* no double-tap zoom on controls, so a tap fires at once. the value on the body doesnt reach the
+   links in a page: safari starts over at each scroll container */
+a,
 button,
 .btn,
 .btn-inverse {
   touch-action: manipulation;
+}
+
+/* controls, not content: a long press doesnt select their label or open the link menu */
+button,
+.btn,
+.btn-inverse {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -367,7 +519,8 @@ button,
   --gap: 0.75rem;
   --thumb-width: min(var(--thumb), var(--thumb) * var(--ratio));
   --thumb-height: min(var(--thumb), var(--thumb) / var(--ratio));
-  --duration: 300ms;
+  /* it collapses faster than it opens: the reader asked for less, so it gets out of the way */
+  --duration: 200ms;
   --transition:
     width var(--duration) var(--ease-out), height var(--duration) var(--ease-out),
     padding var(--duration) var(--ease-out), min-height var(--duration) var(--ease-out);
@@ -410,6 +563,7 @@ button,
   }
 
   &[data-open] {
+    --duration: 300ms;
     min-height: 0;
 
     & > img {
@@ -429,7 +583,8 @@ button,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-wikipedia-article] {
+  [data-wikipedia-article],
+  [data-wikipedia-article][data-open] {
     --duration: 0ms;
   }
 }
@@ -442,6 +597,11 @@ button,
   &[data-starting-style],
   &[data-ending-style] {
     height: 0;
+  }
+
+  /* it closes faster than it opens */
+  &[data-ending-style] {
+    transition-duration: 150ms;
   }
 }
 

@@ -5,6 +5,7 @@ import { PlayAction } from "#components/play-action";
 import { SaveButton } from "#components/save-button";
 import { TrackRow } from "#components/track-row";
 import { WikipediaDescription } from "#components/wikipedia-description";
+import { useMediaQuery } from "#hooks/use-media-query";
 import { getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import { resolveArtistCredit } from "#lib/artist-credit";
@@ -12,7 +13,7 @@ import { musicHead } from "#lib/head";
 import { artworkAccent } from "#lib/page-accent";
 import { albumLinks } from "#lib/platform-links";
 import { itunesPlayback } from "#lib/playback";
-import { isoDuration } from "#lib/utils";
+import { formatReleaseDate, isoDuration } from "#lib/utils";
 import type { ResultAlbum, ResultMusicTrack } from "itunes-store-api";
 import { Fragment } from "react";
 
@@ -63,6 +64,11 @@ export function albumHead({ album, tracks, path }: AlbumData) {
 }
 
 export function AlbumPage({ album, artists, tracks, playback, wikipedia }: AlbumData) {
+  // the article loads late, and most albums have none (5 of 6 in a sample). so it goes where it
+  // pushes nothing when it shows up: last in the sidebar, or under the tracks in one column
+  const twoColumns = useMediaQuery("(width >= 64rem)", true);
+  const description = <WikipediaDescription {...wikipedia} placeholder={false} />;
+
   return (
     <Layout
       title={album.collectionName}
@@ -99,12 +105,14 @@ export function AlbumPage({ album, artists, tracks, playback, wikipedia }: Album
             <PlatformLinks links={albumLinks(album)} />
           </div>
 
-          <WikipediaDescription {...wikipedia} />
+          {twoColumns && description}
         </div>
       }
       trailing={
         <ContentPane label="Track list" className="overflow-x-clip pb-32">
           <PaneTitle>tracks</PaneTitle>
+
+          {!tracks.length && <p role="status">no tracks found</p>}
 
           <div className="flex w-full flex-col gap-3">
             {tracks.map((track, i) => (
@@ -117,9 +125,9 @@ export function AlbumPage({ album, artists, tracks, playback, wikipedia }: Album
             ))}
           </div>
 
-          <p className="text-sm opacity-60">
-            released {new Date(album.releaseDate).toLocaleDateString("en", { dateStyle: "long" })}
-          </p>
+          <p className="text-sm opacity-60">released {formatReleaseDate(album.releaseDate)}</p>
+
+          {!twoColumns && <div className="mt-3 flex flex-col gap-6">{description}</div>}
         </ContentPane>
       }
     />

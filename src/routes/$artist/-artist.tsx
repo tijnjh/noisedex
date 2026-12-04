@@ -45,8 +45,19 @@ interface ArtistGenres {
   plain: string[];
 }
 
+// 8 genres, about the median of 30 sampled artists (they had 1 to 12), so the list mostly keeps
+// the height of its skeleton
 const sampleGenres: ArtistGenres = {
-  colored: ["alternative rock", "indie rock"].map((genreName) => ({
+  colored: [
+    "alternative rock",
+    "indie rock",
+    "art rock",
+    "dream pop",
+    "post-punk",
+    "shoegaze",
+    "noise pop",
+    "permanent wave",
+  ].map((genreName) => ({
     genreName,
     style: { color: "#808080" },
     preview: { url: null, title: null },
@@ -278,6 +289,8 @@ function Discography({ releases }: { releases: ResultAlbum[] }) {
                   }),
                   replace: true,
                   resetScroll: false,
+                  // a filter answers at once: no page fade, which also ate the clicks during it
+                  viewTransition: false,
                 })
               }
               className={filter === type ? "btn-inverse" : "btn"}

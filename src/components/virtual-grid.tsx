@@ -1,6 +1,6 @@
 import { scrollRegions } from "#lib/scroll-regions";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useEffect, useRef, useState, type Key, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type Key, type ReactNode } from "react";
 
 export function VirtualGrid<T>({
   entries,
@@ -109,7 +109,7 @@ export function VirtualGrid<T>({
                     transform: `translate(${column * (itemWidth + gap)}px, ${row.start - viewport.paddingTop}px)`,
                   }}
                 >
-                  {children(entry)}
+                  <Item entry={entry} render={children} />
                 </li>
               );
             }),
@@ -119,3 +119,11 @@ export function VirtualGrid<T>({
     </div>
   );
 }
+
+function ItemContent<T>({ entry, render }: { entry: T; render: (entry: T) => ReactNode }) {
+  return render(entry);
+}
+
+// the virtualizer renders the grid again on every scroll step: memoized, only the entries that
+// scroll into range render, not every chip on screen again
+const Item = memo(ItemContent) as typeof ItemContent;

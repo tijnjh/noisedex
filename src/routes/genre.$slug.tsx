@@ -80,7 +80,7 @@ function RouteComponent() {
       title={genre.genreName}
       titleClassName="capitalize"
       leading={
-        <>
+        <div className="flex flex-col gap-6 lg:mb-32">
           <div className="flex flex-wrap justify-between gap-3">
             <PlatformLinks links={genreLinks(genre.links)} />
 
@@ -91,20 +91,28 @@ function RouteComponent() {
             />
           </div>
 
-          <WikipediaDescription summary={genre.wikipediaGenre} />
+          {genre.relatedGenres.length > 0 && (
+            <>
+              <span className="section-divider">related genres</span>
 
-          <span className="section-divider">related genres</span>
+              <div className="cool-grid">
+                {genre.relatedGenres.map((genre) => (
+                  <GenreChip key={genre.genreName} genre={genre} />
+                ))}
+              </div>
+            </>
+          )}
 
-          <div className="cool-grid lg:mb-32">
-            {genre.relatedGenres.map((genre) => (
-              <GenreChip key={genre.genreName} genre={genre} />
-            ))}
-          </div>
-        </>
+          {/* the article loads late, and most genres have none (2 of 3 in a sample), so it comes
+              last: in two columns it pushes nothing when it shows up */}
+          <WikipediaDescription summary={genre.wikipediaGenre} placeholder={false} />
+        </div>
       }
       trailing={
         <ContentPane label="Artists in this genre">
           <h2 className="section-divider">artists in this genre</h2>
+
+          {!genre.artists.length && <p role="status">no artists found</p>}
 
           <div className="mb-32 grid grid-cols-responsive gap-3">
             {genre.artists.map((artist) => (

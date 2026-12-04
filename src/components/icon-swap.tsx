@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 
 const layer =
   "col-start-1 row-start-1 flex transition-[opacity,scale,filter] duration-200 ease-out motion-reduce:transition-opacity";
-const hidden = "scale-50 opacity-0 blur-[2px]";
+// a hidden layer also pauses its animations: else the spinner of each idle play button turns out
+// of sight and restyles the page on each frame
+const hidden = "scale-50 opacity-0 blur-[2px] **:[animation-play-state:paused]";
 
 // stacks icons in the same cell and crossfades to the active one, so a swap never shifts layout
 export function IconStack({
