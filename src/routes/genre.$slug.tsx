@@ -81,14 +81,23 @@ function RouteComponent() {
       titleClassName="capitalize"
       leading={
         <div className="flex flex-col gap-6 lg:mb-32">
-          <div className="flex flex-wrap justify-between gap-3">
-            <PlatformLinks links={genreLinks(genre.links)} />
+          {/* one item with the play row: until the article loads, the server page holds an empty
+              div in its place, and a gap next to it would close when it goes. so the gap shows
+              only with an article */}
+          <div className="flex flex-col has-[[data-wikipedia-article]]:gap-6">
+            <div className="flex flex-wrap justify-between gap-3">
+              <PlatformLinks links={genreLinks(genre.links)} />
 
-            <PlayAction
-              playback={
-                genre.preview && { track: previewPlayback(genre.preview), note: "example track" }
-              }
-            />
+              <PlayAction
+                playback={
+                  genre.preview && { track: previewPlayback(genre.preview), note: "example track" }
+                }
+              />
+            </div>
+
+            {/* no placeholder: most genres have no article (2 of 3 in a sample), and there it
+                collapsed and pulled the related genres up */}
+            <WikipediaDescription summary={genre.wikipediaGenre} placeholder={false} />
           </div>
 
           {genre.relatedGenres.length > 0 && (
@@ -102,10 +111,6 @@ function RouteComponent() {
               </div>
             </>
           )}
-
-          {/* the article loads late, and most genres have none (2 of 3 in a sample), so it comes
-              last: in two columns it pushes nothing when it shows up */}
-          <WikipediaDescription summary={genre.wikipediaGenre} placeholder={false} />
         </div>
       }
       trailing={
