@@ -1,4 +1,5 @@
 import { upstreamFailureHeader } from "#lib/constants";
+import * as worstCase from "#lib/dev/worst-case";
 import * as catalog from "./itunes-catalog";
 import * as server from "./itunes.server";
 import { createIsomorphicFn } from "@tanstack/react-start";
@@ -19,9 +20,15 @@ function storeCountry(languages = "") {
   return "us";
 }
 
-const source = createIsomorphicFn()
+const itunesSource = createIsomorphicFn()
   .server(() => ({ api: server, country: storeCountry(getRequestHeader("accept-language")) }))
   .client(() => ({ api: catalog, country: storeCountry(navigator.language) }));
+
+function source() {
+  const { api, country } = itunesSource();
+  // dev only: ?data=worst and the other modes swap in worst-case data, see #lib/dev/worst-case
+  return { api: import.meta.env.DEV ? worstCase.itunes(api) : api, country };
+}
 
 // itunes failing isn't our error, so server.ts turns the page into a 503 crawlers retry later
 const flagUpstreamFailure = createIsomorphicFn()

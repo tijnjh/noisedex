@@ -17,7 +17,7 @@ import { artworkAccent } from "#lib/page-accent";
 import { trackLinks } from "#lib/platform-links";
 import { itunesPlayback } from "#lib/playback";
 import { isSingleRelease } from "#lib/release-type";
-import { formatMillis, isoDuration } from "#lib/utils";
+import { formatMillis, formatReleaseDate, isoDuration } from "#lib/utils";
 import { Link } from "@tanstack/react-router";
 import type { ResultMusicTrack } from "itunes-store-api";
 
@@ -120,7 +120,7 @@ export function TrackPage({ track, artists, playback, albumTracks }: TrackData) 
           <PaneTitle>track details</PaneTitle>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)]">
             <dt>released</dt>
-            <dd>{new Date(track.releaseDate).toLocaleDateString("en", { dateStyle: "long" })}</dd>
+            <dd>{formatReleaseDate(track.releaseDate)}</dd>
 
             {Number.isFinite(track.trackTimeMillis) && (
               <>

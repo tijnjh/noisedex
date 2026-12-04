@@ -1,6 +1,7 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
+import { fadeInOnLoad, showEmptyTile } from "#lib/utils";
 import { cn } from "cn";
-import type { ReactNode } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import type { HoverPlayAction } from "./play-button";
 
 export function Chip({
@@ -32,23 +33,32 @@ export function Chip({
 }) {
   return (
     <>
+      {/* shrink-0: in a scrolling flex column, a box that clips its overflow can shrink to nothing */}
       <div
         {...hover?.props}
-        className={cn("flex items-center truncate", subtitle ? "h-12" : "h-control")}
+        className={cn("flex shrink-0 items-center truncate", subtitle ? "h-12" : "h-control")}
       >
         {artwork && (
+          // a long press plays the preview, so it doesnt also open the image menu
           <img
             style={{ viewTransitionName: vt?.img }}
-            className={cn("aspect-square", subtitle ? "size-12" : "size-control")}
+            className={cn(
+              "aspect-square bg-current/10 select-none [-webkit-touch-callout:none]",
+              subtitle ? "size-12" : "size-control",
+            )}
             src={artwork}
             loading="lazy"
             decoding="async"
+            draggable={false}
             alt=""
+            {...fadeInOnLoad}
+            onError={showEmptyTile}
           />
         )}
 
         <Link
           {...props}
+          onPointerEnter={(event) => showFullText(event, [children, subtitle])}
           draggable={false}
           className={cn("btn min-w-0 grow px-0", subtitle && "h-full", className)}
         >
@@ -82,4 +92,14 @@ export function Chip({
       {hover?.popover}
     </>
   );
+}
+
+// a cut-off title or subtitle shows in full in the tooltip, the others get no tooltip
+function showFullText(event: PointerEvent<HTMLElement>, lines: (string | undefined)[]) {
+  const link = event.currentTarget;
+  const cut = [...link.querySelectorAll(".truncate")].some(
+    (text) => text.scrollWidth > text.clientWidth,
+  );
+
+  link.title = cut ? lines.filter(Boolean).join("\n") : "";
 }

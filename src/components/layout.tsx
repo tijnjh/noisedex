@@ -1,9 +1,10 @@
 import { Header } from "#components/header";
 import { usePageAccent } from "#hooks/use-page-accent";
 import { scrollRegions } from "#lib/scroll-regions";
+import { showEmptyTile } from "#lib/utils";
 import { cn } from "cn";
 import * as m from "motion/react-m";
-import { useState, type CSSProperties, type ReactNode, type UIEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 export function Layout({
   title,
@@ -30,16 +31,20 @@ export function Layout({
 }) {
   const { color } = usePageAccent();
 
-  // once the big title scrolls out of view, it moves into the header
+  // once the big title scrolls out of view, it moves into the header. observed, not measured
+  // from the scroll position, so a title that wraps to four lines stays until its last line is gone
   const [atTop, setAtTop] = useState(true);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
-  function handleScroll(e: UIEvent) {
-    // the cover is 72px smaller below md
-    const coverHeight = matchMedia("(width >= 48rem)").matches ? 432 : 360;
-    const titleHeight = artwork ? coverHeight : portrait ? 210 : 60;
+  useEffect(() => {
+    const title = titleRef.current;
+    if (!title) return;
 
-    setAtTop(e.currentTarget.scrollTop < titleHeight);
-  }
+    const observer = new IntersectionObserver(([entry]) => setAtTop(entry.isIntersecting));
+    observer.observe(title);
+
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div
@@ -63,12 +68,10 @@ export function Layout({
         // one scrolling stack on small screens, two scrolling columns on large ones
         <main
           data-scroll-restoration-id={scrollRegions.page}
-          onScroll={handleScroll}
           className="grid h-full grid-cols-1 gap-6 overflow-y-auto px-3 max-lg:content-start max-md:pt-15 lg:grid-cols-[auto_1fr] lg:overflow-hidden"
         >
           <div
             data-scroll-restoration-id={scrollRegions.sidebar}
-            onScroll={handleScroll}
             className="flex w-full flex-col gap-6 lg:min-h-0 lg:w-115 lg:scrollbar-gutter-stable lg:overflow-y-auto lg:pr-3 lg:pb-6 xl:w-172"
           >
             {artwork && (
@@ -76,7 +79,8 @@ export function Layout({
                 style={{ viewTransitionName: artwork.vt }}
                 src={artwork.src}
                 alt={artwork.alt}
-                className="mx-auto mt-6 aspect-square w-full max-w-72 shadow-[0_24px_48px_-24px_color-mix(in_oklab,var(--page-accent,black)_70%,black)] md:max-w-90 lg:ml-0"
+                onError={showEmptyTile}
+                className="mx-auto mt-6 aspect-square w-full max-w-72 bg-current/10 shadow-[0_24px_48px_-24px_color-mix(in_oklab,var(--page-accent,black)_70%,black)] md:max-w-90 lg:ml-0"
                 width={600}
                 height={600}
               />
@@ -86,11 +90,13 @@ export function Layout({
             {portrait && <div className="mt-6 -mb-6 hidden has-[img]:block">{portrait}</div>}
 
             <m.h1
+              ref={titleRef}
+              data-page-title
               animate={{ opacity: atTop ? 1 : 0 }}
               // the header title has it once scrolled, two of the same name break the transition
               style={{ viewTransitionName: atTop ? titleVt : undefined }}
               className={cn(
-                "mt-6 text-4xl font-bold text-balance [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] max-md:mt-7 md:text-5xl",
+                "text-4xl font-bold text-balance wrap-anywhere md:text-5xl",
                 titleClassName,
               )}
             >
