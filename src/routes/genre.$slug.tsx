@@ -1,4 +1,6 @@
 import { MicIcon } from "#components/icons/MicIcon";
+import { PaletteIcon } from "#components/icons/PaletteIcon";
+import { usePopover } from "#components/popover";
 import { Chip } from "#components/chip";
 import { GenreChip } from "#components/genre-chip";
 import { ContentPane, Layout } from "#components/layout";
@@ -16,8 +18,14 @@ import { artistParams, musicLink } from "#lib/music-links";
 import type { PageAccent } from "#lib/page-accent";
 import { genreLinks } from "#lib/platform-links";
 import { previewPlayback } from "#lib/playback";
+import { sortByColorSimilarity } from "#lib/color-sort";
 import { capitalizeWords } from "#lib/utils";
+import { cn } from "cn";
 import { createFileRoute, linkOptions, notFound, redirect } from "@tanstack/react-router";
+import { hapticTrigger } from "ios-haptics";
+import { LazyMotion, MotionConfig } from "motion/react";
+import * as m from "motion/react-m";
+import { useMemo, useRef, useState } from "react";
 
 export const Route = createFileRoute("/genre/$slug")({
   loader: async ({ params }) => {
@@ -46,6 +54,8 @@ export const Route = createFileRoute("/genre/$slug")({
   component: RouteComponent,
   notFoundComponent: ({ data }) => <GenreNotFound suggestions={data as Genre[]} />,
 });
+
+const loadLayoutFeatures = () => import("#lib/motion-max").then((module) => module.default);
 
 async function genreNotFound(slug: string) {
   return notFound({ data: await $everynoise.findSimilarGenres({ data: slug }) });
@@ -81,10 +91,7 @@ function RouteComponent() {
       titleClassName="capitalize"
       leading={
         <div className="flex flex-col gap-6 lg:mb-32">
-          {/* one item with the play row: until the article loads, the server page holds an empty
-              div in its place, and a gap next to it would close when it goes. so the gap shows
-              only with an article */}
-          <div className="flex flex-col has-[[data-wikipedia-article]]:gap-6">
+          <div className="flex flex-col has-data-wikipedia-article:gap-6">
             <div className="flex flex-wrap justify-between gap-3">
               <PlatformLinks links={genreLinks(genre.links)} />
 
@@ -95,8 +102,6 @@ function RouteComponent() {
               />
             </div>
 
-            {/* no placeholder: most genres have no article (2 of 3 in a sample), and there it
-                collapsed and pulled the related genres up */}
             <WikipediaDescription summary={genre.wikipediaGenre} placeholder={false} />
           </div>
 
@@ -113,31 +118,107 @@ function RouteComponent() {
           )}
         </div>
       }
-      trailing={
-        <ContentPane label="Artists in this genre">
-          <h2 className="section-divider">artists in this genre</h2>
-
-          {!genre.artists.length && <p role="status">no artists found</p>}
-
-          <div className="mb-32 grid grid-cols-responsive gap-3">
-            {genre.artists.map((artist) => (
-              <ArtistChip key={artist.spotifyId} artist={artist} />
-            ))}
-          </div>
-        </ContentPane>
-      }
+      trailing={<GenreArtists artists={genre.artists} />}
     />
   );
 }
 
-function ArtistChip({ artist }: { artist: Artist }) {
+function GenreArtists({ artists }: { artists: Artist[] }) {
+  const [anchorId, setAnchorId] = useState<string | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  const sorted = useMemo(() => {
+    const anchor = artists.find((artist) => artist.spotifyId === anchorId);
+    if (!anchor) return artists;
+
+    const rest = artists.filter((artist) => artist !== anchor);
+    return [
+      anchor,
+      ...sortByColorSimilarity(rest, anchor.style.color, (artist) => artist.style.color),
+    ];
+  }, [artists, anchorId]);
+
+  const toggleAnchor = (id: string) => {
+    setAnchorId((current) => (current === id ? null : id));
+
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    heading.current?.scrollIntoView({
+      block: "nearest",
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  };
+
+  return (
+    <ContentPane label="Artists in this genre">
+      <h2 ref={heading} className="section-divider scroll-mt-3">
+        artists in this genre
+      </h2>
+
+      {!artists.length && <p role="status">no artists found</p>}
+
+      <LazyMotion features={loadLayoutFeatures} strict>
+        <MotionConfig reducedMotion="user">
+          <div className="mb-32 grid grid-cols-responsive gap-3">
+            {sorted.map((artist) => (
+              <m.div
+                key={artist.spotifyId}
+                layout="position"
+                transition={{ layout: { duration: 0.35, ease: [0.23, 1, 0.32, 1] } }}
+                className="min-w-0"
+              >
+                <ArtistChip
+                  artist={artist}
+                  anchored={artist.spotifyId === anchorId}
+                  onAnchor={() => toggleAnchor(artist.spotifyId)}
+                />
+              </m.div>
+            ))}
+          </div>
+        </MotionConfig>
+      </LazyMotion>
+    </ContentPane>
+  );
+}
+
+function ArtistChip({
+  artist,
+  anchored,
+  onAnchor,
+}: {
+  artist: Artist;
+  anchored: boolean;
+  onAnchor: () => void;
+}) {
   const hover = useExampleTrackHover(artist.preview);
+  const label = anchored ? "back to the original order" : "sort by color";
+  const { props, popover } = usePopover(<p>{label}</p>, { size: "w-max" });
 
   return (
     <Chip
       hover={hover}
       color={artist.style.color}
       icon={<MicIcon className="size-5" />}
+      trailing={
+        <>
+          <button
+            {...props}
+            ref={hapticTrigger}
+            data-cuelume-toggle
+            type="button"
+            aria-pressed={anchored}
+            aria-label={`Sort artists by color similarity to ${artist.artistName}`}
+            onClick={onAnchor}
+            className={cn(
+              anchored ? "btn-inverse" : "btn",
+              "size-control shrink-0 justify-center px-0",
+            )}
+          >
+            <PaletteIcon className="size-5" aria-hidden="true" />
+          </button>
+
+          {popover}
+        </>
+      }
       {...(artist.itunesId
         ? musicLink(artistParams({ artistId: artist.itunesId, artistName: artist.artistName }))
         : // not matched to itunes yet, so jump to the top search result
