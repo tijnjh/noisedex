@@ -1,11 +1,9 @@
 import { InteractionSounds } from "#components/interaction-sounds";
 import { AccentHead } from "#components/accent-head";
-import { DataToggle } from "#components/dev/data-toggle";
 import { NowPlayingAudio } from "#components/now-playing-audio";
 import { NavigationSpinner } from "#components/navigation-spinner";
 import { usePageAccent } from "#hooks/use-page-accent";
 import { siteName } from "#lib/constants";
-import { keepDataMode } from "#lib/dev/data-mode";
 import styleCss from "../style.css?url";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { Provider } from "jotai";
@@ -14,9 +12,6 @@ import type { CSSProperties } from "react";
 import { SkulletProvider } from "skullet/react";
 
 export const Route = createRootRoute({
-  // dev only: links and redirects keep the worst-case data mode, see #lib/dev/data-mode
-  search: { middlewares: import.meta.env.DEV ? [keepDataMode] : [] },
-
   head: () => ({
     meta: [
       {
@@ -99,8 +94,6 @@ function RootComponent() {
             <NowPlayingAudio />
             <InteractionSounds />
           </div>
-
-          {import.meta.env.DEV && <DataToggle />}
 
           <Scripts />
         </body>
