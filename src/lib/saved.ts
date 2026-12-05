@@ -1,4 +1,3 @@
-import * as worstCase from "#lib/dev/worst-case";
 import { useAtom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
@@ -11,19 +10,12 @@ export interface SavedEntry {
   savedAt: number;
 }
 
-const createSavedAtom = (key: string, initial: SavedEntry[]) =>
-  atomWithStorage<SavedEntry[]>(key, initial, undefined, { getOnInit: true });
-
-const savedEntriesAtom = createSavedAtom("saved-for-later", []);
-
-// dev only: ?data=worst and the other modes each keep their own list, see #lib/dev/worst-case
-const savedAtom = () =>
-  import.meta.env.DEV
-    ? worstCase.savedAtomFor(savedEntriesAtom, createSavedAtom)
-    : savedEntriesAtom;
+const savedEntriesAtom = atomWithStorage<SavedEntry[]>("saved-for-later", [], undefined, {
+  getOnInit: true,
+});
 
 export function useSavedEntries() {
-  const [entries, setEntries] = useAtom(savedAtom());
+  const [entries, setEntries] = useAtom(savedEntriesAtom);
 
   const newestFirst = [...entries].sort((a, b) => b.savedAt - a.savedAt);
 
@@ -35,7 +27,7 @@ export function useSavedEntries() {
 }
 
 export function useSavedToggle(entry: Omit<SavedEntry, "savedAt">) {
-  const [entries, setEntries] = useAtom(savedAtom());
+  const [entries, setEntries] = useAtom(savedEntriesAtom);
 
   const isSaved = entries.some((saved) => saved.id === entry.id);
 
