@@ -1,4 +1,4 @@
-import { IconStack } from "#components/icon-swap";
+import { IconStack } from "#components/icon-stack";
 import { PlayIcon } from "#components/icons/PlayIcon";
 import { StopIcon } from "#components/icons/StopIcon";
 import { WaveformIcon } from "#components/icons/WaveformIcon";

@@ -134,7 +134,6 @@ export function ArtistPage({
   wikipedia,
   genres,
   playback,
-  path,
 }: ArtistData) {
   return (
     <Layout

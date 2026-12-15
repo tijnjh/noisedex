@@ -8,7 +8,7 @@ import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useState, type ReactNode } from "react";
 import { BookmarkIcon } from "./icons/BookmarkIcon";
-import { IconStack } from "./icon-swap";
+import { IconStack } from "./icon-stack";
 import { PaletteIcon } from "./icons/PaletteIcon";
 import { SearchIcon } from "./icons/SearchIcon";
 import { LetterASquareIcon } from "./icons/LetterASquareIcon";
