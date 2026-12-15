@@ -5,19 +5,35 @@ import * as catalog from "./itunes-catalog";
 // is set, itunes.apple.com calls go there instead; unset, everything stays direct
 const itunesOrigin = "https://itunes.apple.com";
 const proxy = process.env.ITUNES_PROXY?.replace(/\/+$/, "");
-if (proxy) {
-  const direct = globalThis.fetch;
-  globalThis.fetch = ((input, init) => {
-    const url = input instanceof Request ? input.url : String(input);
-    if (!url.startsWith(`${itunesOrigin}/`)) return direct(input, init);
-    return direct(proxy + url.slice(itunesOrigin.length), init);
-  }) as typeof fetch;
-}
+
+type ItunesError = Error & { status?: number };
+
+// the client throws only the status text, which is empty over http/2, so failures are thrown
+// here with the status, the retry-after and the start of the body
+const direct = globalThis.fetch;
+globalThis.fetch = (async (input, init) => {
+  const url = input instanceof Request ? input.url : String(input);
+  if (!url.startsWith(`${itunesOrigin}/`)) return direct(input, init);
+
+  const response = await direct(proxy ? proxy + url.slice(itunesOrigin.length) : input, init);
+  if (response.ok) return response;
+
+  const body = (await response.text()).replace(/\s+/g, " ").slice(0, 200);
+  const retryAfter = response.headers.get("retry-after");
+
+  throw Object.assign(
+    new Error(
+      `${response.status} ${response.statusText} from ${proxy ? "proxy" : "itunes"}` +
+        `${retryAfter ? `, retry-after ${retryAfter}` : ""}: ${body}`,
+    ),
+    { status: response.status },
+  ) satisfies ItunesError;
+}) as typeof fetch;
 
 const attempts = 2;
 
-// the client only throws the status text, and a block or rate limit won't clear in 300ms
-const blocked = /^(Forbidden|Too Many Requests)$/;
+// a block or rate limit wont clear in 300ms
+const blocked = new Set([403, 429]);
 
 // retries once, since itunes fails now and then, and logs why
 function resilient<Args extends unknown[], T>(name: string, load: (...args: Args) => Promise<T>) {
@@ -26,8 +42,14 @@ function resilient<Args extends unknown[], T>(name: string, load: (...args: Args
       try {
         return await load(...args);
       } catch (error) {
-        console.error(`itunes ${name} failed (attempt ${attempt}/${attempts})`, args, error);
-        if (attempt >= attempts || blocked.test((error as Error).message)) throw error;
+        const { message, status } = error as ItunesError;
+
+        console.error(
+          `itunes ${name} failed (attempt ${attempt}/${attempts}) ${JSON.stringify(args)}: ${message}`,
+        );
+
+        if (attempt >= attempts || blocked.has(status!)) throw error;
+
         await new Promise((resolve) => setTimeout(resolve, 300));
       }
     }
