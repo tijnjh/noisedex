@@ -19,7 +19,10 @@ const maskedName = /^\0\d+\0$/;
 // itunes lists artists as "A, B & C", so names with an "&" (like "Years & Years") only clash
 // with the last pair, where a known name on either side settles it
 export function splitArtistCredit(credit: string, knownNames: string[] = []) {
-  const known = [...new Set(knownNames)].sort((a, b) => b.length - a.length);
+  // empty or padded known names give empty or padded entries
+  const known = [...new Set(knownNames.map((name) => name.trim()).filter(Boolean))].sort(
+    (a, b) => b.length - a.length,
+  );
 
   let masked = credit;
 
