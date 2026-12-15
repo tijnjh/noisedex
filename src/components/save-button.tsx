@@ -1,4 +1,4 @@
-import { IconSwap } from "#components/icon-swap";
+import { IconStack } from "#components/icon-stack";
 import { BookmarkIcon } from "#components/icons/BookmarkIcon";
 import { usePopover } from "#components/popover";
 import { useSavedToggle, type SavedEntry } from "#lib/saved";
@@ -23,10 +23,12 @@ export function SaveButton({ entry }: { entry: Omit<SavedEntry, "savedAt"> }) {
         onClick={toggle}
         className={cn(isSaved ? "btn-inverse" : "btn")}
       >
-        <IconSwap
-          swapped={isSaved}
-          from={<BookmarkIcon className="size-5" />}
-          to={<BookmarkIcon fill="currentColor" className="size-5" />}
+        <IconStack
+          icons={[
+            <BookmarkIcon key="unsaved" className="size-5" />,
+            <BookmarkIcon key="saved" fill="currentColor" className="size-5" />,
+          ]}
+          active={isSaved ? 1 : 0}
         />
 
         <TextMorph duration={250} ease="cubic-bezier(0.23, 1, 0.32, 1)">

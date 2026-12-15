@@ -1,14 +1,14 @@
-import { InteractionSounds } from "#components/interaction-sounds";
 import { AccentHead } from "#components/accent-head";
 import { NowPlayingAudio } from "#components/now-playing-audio";
 import { NavigationSpinner } from "#components/navigation-spinner";
 import { usePageAccent } from "#hooks/use-page-accent";
 import { siteName } from "#lib/constants";
+import { bind as bindInteractionSounds } from "cuelume";
 import styleCss from "../style.css?url";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { Provider } from "jotai";
 import { domAnimation, LazyMotion, MotionConfig, type Transition } from "motion/react";
-import type { CSSProperties } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { SkulletProvider } from "skullet/react";
 
 export const Route = createRootRoute({
@@ -52,6 +52,8 @@ const motionDefault: Transition = { duration: 0.2, ease: [0.23, 1, 0.32, 1] };
 function RootComponent() {
   const { color, background, middle } = usePageAccent();
 
+  useEffect(() => bindInteractionSounds(), []);
+
   return (
     <Provider>
       <html lang="en" className="antialiased pointer-coarse:overscroll-none">
@@ -92,7 +94,6 @@ function RootComponent() {
             </MotionConfig>
 
             <NowPlayingAudio />
-            <InteractionSounds />
           </div>
 
           <Scripts />
