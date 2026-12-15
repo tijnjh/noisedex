@@ -17,6 +17,11 @@ const catalogLimit = 200;
 
 // artists, albums and tracks share one id space, so look it up and see what it is
 export async function getMusic(id: number, country: StoreCountry) {
+  // fetched before the type is known: saves a round trip on artist pages, wastes a small
+  // request on album and track pages. the catch stops an unhandled rejection when unused
+  const albumLookup = lookup("id", id, { entity: "album", country, limit: catalogLimit });
+  albumLookup.catch(() => {});
+
   const { results } = await lookup("id", id, {
     entity: "song",
     country,
@@ -30,11 +35,7 @@ export async function getMusic(id: number, country: StoreCountry) {
       (item): item is ResultMusicTrack => item.wrapperType === "track" && item.kind === "song",
     );
 
-    const { results: albumResults } = await lookup("id", id, {
-      entity: "album",
-      country,
-      limit: catalogLimit,
-    });
+    const { results: albumResults } = await albumLookup;
 
     // the artist itself comes first
     const albums = albumResults.filter((item) => item.wrapperType === "collection");
