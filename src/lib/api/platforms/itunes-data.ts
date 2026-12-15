@@ -41,7 +41,7 @@ export function nameSlug(name: string) {
     .normalize("NFC")
     .replace(/\(.*?\)/g, "")
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, "-")
     .replace(/^-|-$/g, "");
 }
 
