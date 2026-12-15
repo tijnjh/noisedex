@@ -13,6 +13,7 @@
     "fmt": "vp fmt",
     "lint": "vp lint .",
     "preview": "vp preview",
+    "test": "vp test",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -49,6 +50,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "eslint-plugin-better-tailwindcss": "^4.11.0",
+    "fast-check": "^4.11.0",
     "tailwind-color-pairings": "^0.1.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
