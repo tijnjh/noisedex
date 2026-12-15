@@ -7,13 +7,6 @@
     "#hooks/*": "./src/hooks/*.ts"
   },
   "scripts": {
-    "build": "vp build",
-    "check": "vp check",
-    "dev": "vp dev",
-    "fmt": "vp fmt",
-    "lint": "vp lint .",
-    "preview": "vp preview",
-    "test": "vp test",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
