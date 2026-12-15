@@ -8,8 +8,8 @@ const proxy = process.env.ITUNES_PROXY?.replace(/\/+$/, "");
 
 type ItunesError = Error & { status?: number };
 
-// the client throws only the status text, which is empty over http/2, so failures are thrown
-// here with the status, the retry-after and the start of the body
+// the client throws only the status text, so failures are thrown here with the status, the
+// headers and the start of the body, which show if the proxy or itunes refused
 const direct = globalThis.fetch;
 globalThis.fetch = (async (input, init) => {
   const url = input instanceof Request ? input.url : String(input);
@@ -19,12 +19,12 @@ globalThis.fetch = (async (input, init) => {
   if (response.ok) return response;
 
   const body = (await response.text()).replace(/\s+/g, " ").slice(0, 200);
-  const retryAfter = response.headers.get("retry-after");
+  const headers = [...response.headers].map(([name, value]) => `${name}=${value.slice(0, 60)}`);
 
   throw Object.assign(
     new Error(
-      `${response.status} ${response.statusText} from ${proxy ? "proxy" : "itunes"}` +
-        `${retryAfter ? `, retry-after ${retryAfter}` : ""}: ${body}`,
+      `${response.status} ${response.statusText} from ${proxy ? "proxy" : "itunes"}: ${body} ` +
+        `[${headers.join(" ")}]`,
     ),
     { status: response.status },
   ) satisfies ItunesError;
