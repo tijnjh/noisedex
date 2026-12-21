@@ -1,6 +1,7 @@
 import { AccentHead } from "#components/accent-head";
 import { NowPlayingAudio } from "#components/now-playing-audio";
 import { NavigationSpinner } from "#components/navigation-spinner";
+import { useKeyboardViewport } from "#hooks/use-keyboard-viewport";
 import { usePageAccent } from "#hooks/use-page-accent";
 import { siteName } from "#lib/constants";
 import { bind as bindInteractionSounds } from "cuelume";
@@ -53,6 +54,7 @@ function RootComponent() {
   const { color, background, middle } = usePageAccent();
 
   useEffect(() => bindInteractionSounds(), []);
+  useKeyboardViewport();
 
   return (
     <Provider>
