@@ -370,14 +370,6 @@ html[data-keyboard-open] [data-app-shell] {
   transform: translateY(var(--visual-viewport-offset-top, 0px));
 }
 
-/* the keyboard covers the home indicator, so the bottom bar drops its safe-area
-   padding while typing instead of leaving a gap above the keys */
-@media (width < 48rem) {
-  html[data-keyboard-open] header {
-    padding-bottom: 0.75rem;
-  }
-}
-
 [data-app-shell] {
   padding-top: env(safe-area-inset-top, 0px);
   padding-right: env(safe-area-inset-right, 0px);
@@ -408,10 +400,8 @@ button,
   }
 }
 
-@media (min-width: 48rem) {
-  [data-app-shell] {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
+[data-app-shell] {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @property --backdrop-accent {

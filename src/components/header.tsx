@@ -28,8 +28,7 @@ export function Header({ collapsed, ...titleProps }: HeaderProps) {
   const [playOnHover, setPlayOnHover] = useAtom(playOnHoverAtom);
 
   return (
-    // on phones this is the bottom bar, so it keeps clear of the home indicator
-    <header className="grid grid-cols-1 gap-3 p-3 max-md:order-last max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] md:grid-cols-4">
+    <header className="grid grid-cols-1 gap-3 p-3 md:grid-cols-4">
       <div className="flex items-center gap-3 truncate">
         <Logo collapsed={collapsed} />
         <PageTitle {...titleProps} />

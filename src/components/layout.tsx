@@ -48,7 +48,7 @@ export function Layout({
 
   return (
     <div
-      className="relative isolate grid grid-rows-[minmax(0,1fr)_min-content] overflow-hidden md:grid-rows-[min-content_minmax(0,1fr)]"
+      className="relative isolate grid grid-rows-[min-content_minmax(0,1fr)] overflow-hidden"
       style={{ "--page-accent": color } as CSSProperties}
     >
       <div data-page-backdrop aria-hidden="true" />
@@ -68,7 +68,7 @@ export function Layout({
         // one scrolling stack on small screens, two scrolling columns on large ones
         <main
           data-scroll-restoration-id={scrollRegions.page}
-          className="grid h-full grid-cols-1 gap-6 overflow-y-auto px-3 max-lg:content-start max-md:pt-15 lg:grid-cols-[auto_1fr] lg:overflow-hidden"
+          className="grid h-full grid-cols-1 gap-6 overflow-y-auto px-3 max-lg:content-start max-md:pt-3 lg:grid-cols-[auto_1fr] lg:overflow-hidden"
         >
           <div
             data-scroll-restoration-id={scrollRegions.sidebar}
