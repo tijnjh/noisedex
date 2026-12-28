@@ -6,16 +6,30 @@ import { isResponseError, up } from "up-fetch";
 // pinned so jsdelivr caches it, and so the data only changes when we deploy
 const everynoiseDataCommit = "6a0c6b6c48b365f2afd85e3e5a8aaed92262e48b";
 
-const everynoiseFetch = up(fetch, () => ({
+const jsdelivrFetch = up(fetch, () => ({
   timeout: 4000,
   baseUrl: `https://cdn.jsdelivr.net/gh/tijnjh/everynoise-json@${everynoiseDataCommit}/data-min`,
 }));
+
+const githubFetch = up(fetch, () => ({
+  timeout: 4000,
+  baseUrl: `https://raw.githubusercontent.com/tijnjh/everynoise-json/${everynoiseDataCommit}/data-min`,
+}));
+
+const isMissing = (error: unknown) => isResponseError(error) && error.status === 404;
+
+// jsdelivr refuses some files, as the repo is over its size limit of 50 MB. github has them all
+const everynoiseFetch = <T>(path: string) =>
+  jsdelivrFetch<T>(path).catch((error) => {
+    if (isMissing(error)) throw error;
+    return githubFetch<T>(path);
+  });
 
 async function fetchIfExists<T>(path: string) {
   try {
     return await everynoiseFetch<T>(path);
   } catch (error) {
-    if (isResponseError(error) && error.status === 404) return;
+    if (isMissing(error)) return;
     throw error;
   }
 }
