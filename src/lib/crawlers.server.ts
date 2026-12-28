@@ -21,6 +21,11 @@ export const robotsTxt = `${[
   `Sitemap: ${siteUrl}/sitemap.xml`,
 ].join("\n\n")}\n`;
 
+// a few requests a day in total, so they can ask itunes more often than the other crawlers
+const searchEngine = /Googlebot|Google-InspectionTool|bingbot|DuckDuckBot/i;
+
+export const isSearchEngine = (userAgent = "") => searchEngine.test(userAgent);
+
 const lastRender = new Map<string, number>();
 
 // returns a 429 when a slow crawler comes back before its crawl delay ends

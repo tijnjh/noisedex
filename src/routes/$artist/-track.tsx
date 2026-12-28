@@ -12,7 +12,7 @@ import * as $itunes from "#lib/api/platforms/itunes";
 import { getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
 import { resolveArtistCredit } from "#lib/artist-credit";
 import { absoluteUrl, musicHead } from "#lib/head";
-import { musicLink, musicPath, trackAlbumParams } from "#lib/music-links";
+import { musicLink, musicPath, releaseBreadcrumbs, trackAlbumParams } from "#lib/music-links";
 import { artworkAccent } from "#lib/page-accent";
 import { trackLinks } from "#lib/platform-links";
 import { itunesPlayback } from "#lib/playback";
@@ -61,6 +61,7 @@ export async function trackHead(data: TrackData) {
     path: data.path,
     artwork,
     type: "music.song",
+    breadcrumbs: releaseBreadcrumbs(data.track, { name: data.track.trackName, path: data.path }),
     jsonLd: {
       "@type": "MusicRecording",
       name: data.track.trackName,

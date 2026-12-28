@@ -1,6 +1,8 @@
 import { LoadingPage } from "#components/status-page";
+import { getIndexedArtist } from "#lib/api/platforms/artist-index";
 import * as $itunes from "#lib/api/platforms/itunes";
 import { parseIdSegment } from "#lib/api/platforms/itunes-data";
+import { musicSourceHeader, upstreamFailureHeader } from "#lib/constants";
 import {
   albumParams,
   artistParams,
@@ -14,8 +16,12 @@ import { AlbumPage, albumHead, loadAlbum } from "./-album";
 import { ArtistPage, artistHead, loadArtist } from "./-artist";
 import { TrackPage, trackHead, loadTrack } from "./-track";
 import { notFound, redirect } from "@tanstack/react-router";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 
-type Music = NonNullable<Awaited<ReturnType<typeof $itunes.getMusic>>>;
+type Music =
+  | NonNullable<Awaited<ReturnType<typeof $itunes.getMusic>>>
+  | ({ type: "artist" } & Parameters<typeof loadArtist>[0]);
 
 export const pendingMusicPage = () => <LoadingPage label="Loading music" />;
 
@@ -57,17 +63,39 @@ function getMusic(id: number) {
   return lastMusic.music;
 }
 
+// when itunes fails, crawlers get the artist from our own index. other music isnt in there, so
+// server.ts turns that page into a 503, which crawlers retry later
+const loadWithoutItunes = createIsomorphicFn()
+  .server(async (id: number, error: unknown): Promise<Music> => {
+    const indexed = await getIndexedArtist({ data: id }).catch(() => undefined);
+
+    if (!indexed) {
+      setResponseHeader(upstreamFailureHeader, "1");
+      throw error;
+    }
+
+    setResponseHeader(musicSourceHeader, "index");
+    const { genreNames, ...artist } = indexed;
+
+    return { type: "artist", artist, albums: [], tracks: [], indexedGenres: genreNames };
+  })
+  .client((_id: number, error: unknown): Promise<Music> => Promise.reject(error));
+
 export async function loadMusic(params: MusicParams) {
   const id = parseIdSegment(params.release ?? params.artist);
   if (id === undefined) throw notFound();
 
-  const music = await getMusic(id);
+  const music = await getMusic(id).catch((error) => loadWithoutItunes(id, error));
   if (!music) throw notFound();
 
   const canonical = canonicalParams(music);
 
+  // the index spells 1 in 100 names differently than itunes, so a name in the url stays as it is.
+  // or the two could redirect to each other
+  const keepName = "indexedGenres" in music && !params.release && params.artist.includes(":");
+
   // a wrong or missing name or artist goes to the proper url
-  if (params.artist !== canonical.artist || params.release !== canonical.release) {
+  if (!keepName && (params.artist !== canonical.artist || params.release !== canonical.release)) {
     throw canonical.release
       ? redirect({
           to: "/$artist/$release",

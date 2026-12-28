@@ -1,11 +1,10 @@
 import { cached, day } from "../../cache.server";
-import { genreNameToSlug, type ArtistMeta, type Genre, type GenreMeta } from "./everynoise-data";
-import { searchArtists } from "./spotify.server";
+import { genreNameToSlug, type Genre, type GenreMeta } from "./everynoise-data";
 import uFuzzy from "@leeoniya/ufuzzy";
 import { isResponseError, up } from "up-fetch";
 
 // pinned so jsdelivr caches it, and so the data only changes when we deploy
-const everynoiseDataCommit = "122108cbe1bad9ddb6db5f264061d423596c8937";
+const everynoiseDataCommit = "6a0c6b6c48b365f2afd85e3e5a8aaed92262e48b";
 
 const everynoiseFetch = up(fetch, () => ({
   timeout: 4000,
@@ -22,22 +21,6 @@ async function fetchIfExists<T>(path: string) {
 }
 
 export const getAllGenres = cached(() => everynoiseFetch<Genre[]>("/genres.json"), day);
-
-// mappings update hourly so read from main, jsdelivr refuses unpinned urls since the repo is over 50MB
-const artistMappingsFetch = up(fetch, () => ({
-  timeout: 20_000,
-  baseUrl: "https://raw.githubusercontent.com/tijnjh/everynoise-json/main/data/artist-mappings",
-}));
-
-export const getMappedArtistIds = cached(async () => {
-  const ids = await artistMappingsFetch<unknown>("/all.json");
-
-  if (!Array.isArray(ids)) {
-    throw new Error("artist-mappings/all.json is not a list");
-  }
-
-  return ids.filter((id): id is number => Number.isSafeInteger(id) && id > 0);
-}, day);
 
 export const getGenreBySlug = cached(
   (genreSlug: string) => fetchIfExists<GenreMeta>(`/genres/${genreSlug}.json`),
@@ -57,13 +40,3 @@ export async function findSimilarGenres(genreSlug: string) {
 
   return ranked.slice(0, 5).map((i) => genres[i]);
 }
-
-// everynoise artists are keyed by spotify id, so the name goes through spotify first
-export const getArtistByName = cached(async (artistName: string) => {
-  const name = artistName.trim().toLowerCase();
-
-  const artists = await searchArtists(name);
-  const artist = artists.find((candidate) => candidate.name.trim().toLowerCase() === name);
-
-  return artist && fetchIfExists<ArtistMeta>(`/artists/${artist.id}.json`);
-}, day);

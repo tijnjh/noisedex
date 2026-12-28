@@ -14,7 +14,6 @@ NOT VIBECODED -- 100% human slop
 
 - [every noise at once](https://everynoise.com), through [everynoise-json](https://github.com/tijnjh/everynoise-json) on jsdelivr: genres, related genres, artist mappings and previews
 - [itunes](https://www.apple.com/itunes/): search, artist discographies, albums, tracks, artwork and audio previews
-- [spotify](https://open.spotify.com): artist lookup and metadata
 - [wikipedia](https://en.wikipedia.org): artist and album descriptions, and genre context
 
 noisedex links to last.fm, bandcamp, AOTY and RYM, but gets no data from them
@@ -36,6 +35,20 @@ pnpm dev
 
 `pnpm dev` and `pnpm preview` run in workerd too. all cloudflare settings are in `wrangler.jsonc`. a push to `main` deploys
 
+## artist index
+
+`public/artist-index` has the name and the genres of each artist that everynoise-json links to itunes. the site uses it for:
+
+- artist pages for crawlers when itunes fails. these pages have no releases, and the response has the header `x-music-source: index`
+- the everynoise genres, color, preview and similar artists on artist pages
+- the sitemaps. `artists-top.xml` has the most prominent artists, the numbered ones have the rest. artists on the edge of a single genre are left out
+
+when everynoise-json changes, build the index again from a checkout of it, and set `everynoiseDataCommit` in `everynoise.server.ts` to the same commit:
+
+```sh
+node src/scripts/build-artist-index.ts ../everynoise-json
+```
+
 ## itunes proxy
 
 itunes blocks cloudflare's IPs, so production calls itunes through a proxy:
@@ -48,7 +61,7 @@ itunes blocks cloudflare's IPs, so production calls itunes through a proxy:
    pnpm wrangler preview base-config secret put ITUNES_PROXY
    ```
 
-it must be a secret. deploys remove variables that you set in the dashboard, and then every page that crawlers request is a 503. `wrangler.jsonc` requires the secret, so a deploy without it fails
+it must be a secret. deploys remove variables that you set in the dashboard, and then crawlers get no album and track pages, and artist pages without releases. `wrangler.jsonc` requires the secret, so a deploy without it fails
 
 locally, `ITUNES_PROXY` is optional. without it the server calls itunes directly. to use the proxy, put it in `.dev.vars`
 

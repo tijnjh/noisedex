@@ -45,5 +45,18 @@ export function musicLink({ artist, release }: MusicParams) {
     : linkOptions({ to: "/$artist", params: { artist } });
 }
 
+// home > artist > release
+export const releaseBreadcrumbs = (credit: Credit, release: { name: string; path: string }) => [
+  ...(credit.artistId
+    ? [
+        {
+          name: credit.artistName,
+          path: musicPath(artistParams({ ...credit, artistId: credit.artistId })),
+        },
+      ]
+    : []),
+  release,
+];
+
 export const musicPath = ({ artist, release }: MusicParams) =>
   encodeURI(`/${artist}${release ? `/${release}` : ""}`);

@@ -50,6 +50,7 @@ export const Route = createFileRoute("/genre/$slug")({
       title: `${capitalizeWords(loaderData?.genreName ?? "Genre")} artists`,
       description: `Explore ${loaderData?.genreName ?? "this genre"} artists and related music genres on ${siteName}.`,
       path: `/genre/${params.slug}`,
+      breadcrumbs: loaderData && [{ name: loaderData.genreName, path: `/genre/${params.slug}` }],
     }),
   component: RouteComponent,
   notFoundComponent: ({ data }) => <GenreNotFound suggestions={data as Genre[]} />,

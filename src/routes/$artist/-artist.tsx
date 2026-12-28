@@ -9,13 +9,16 @@ import { PlatformLinks } from "#components/platform-links";
 import { SaveButton } from "#components/save-button";
 import { Section } from "#components/section";
 import { WikipediaDescription } from "#components/wikipedia-description";
-import * as $everynoise from "#lib/api/platforms/everynoise";
-import type { Genre } from "#lib/api/platforms/everynoise-data";
+import { genreNameToSlug, type Genre } from "#lib/api/platforms/everynoise-data";
+import { getEverynoiseArtist } from "#lib/api/platforms/artist-index";
 import * as $itunes from "#lib/api/platforms/itunes";
+import { getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import type { WikipediaSummary } from "#lib/api/platforms/wikipedia";
 import { getCollaborators, type Collaborator } from "#lib/collaborators";
-import { pageHead } from "#lib/head";
+import { artistDescription } from "#lib/artist-description";
+import { absoluteUrl, musicHead } from "#lib/head";
+import { albumParams, musicPath } from "#lib/music-links";
 import type { PageAccent } from "#lib/page-accent";
 import { artistLinks } from "#lib/platform-links";
 import { previewPlayback } from "#lib/playback";
@@ -70,20 +73,27 @@ export function loadArtist({
   artist,
   albums,
   tracks,
+  indexedGenres,
 }: {
-  artist: ResultMusicArtist;
+  artist: Pick<ResultMusicArtist, "artistId" | "artistName"> & { primaryGenreName?: string };
   albums: ResultAlbum[];
   tracks: ResultMusicTrack[];
+  // only set when itunes failed and the artist comes from our own index, so without releases
+  indexedGenres?: string[];
 }) {
-  const everynoiseArtist = $everynoise
-    .getArtistByName({ data: artist.artistName })
-    .catch(() => undefined);
+  const everynoiseArtist = getEverynoiseArtist({ data: artist.artistId }).catch((error) => {
+    console.error("Everynoise lookup failed", error);
+    return undefined;
+  });
 
   const wikipedia = $wikipedia.getArticle({ kind: "artist", name: artist.artistName });
 
   return {
     artist,
     albums,
+    releasesFailed: Boolean(indexedGenres),
+    isEmpty: !indexedGenres && !albums.length && !tracks.length,
+    similar: everynoiseArtist.then((artist) => artist?.similar ?? []),
     collaborators: getCollaborators(artist, [...albums, ...tracks]),
     wikipedia,
     // every source's genres in one list, everynoise first since it has colors and previews
@@ -91,19 +101,21 @@ export function loadArtist({
       ([everynoise, wikipediaGenres]): ArtistGenres => {
         const colored = everynoise?.genres ?? [];
         const seen = new Set(colored.map((genre) => genre.genreName.toLowerCase()));
-        const plain = [...wikipediaGenres, artist.primaryGenreName].filter(
-          (name): name is string => {
-            const key = name?.toLowerCase();
-            if (!key || seen.has(key)) return false;
-            seen.add(key);
-            return true;
-          },
-        );
+        const plain = [
+          ...(indexedGenres ?? []),
+          ...wikipediaGenres,
+          artist.primaryGenreName,
+        ].filter((name): name is string => {
+          const key = name?.toLowerCase();
+          if (!key || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
         return { colored, plain };
       },
     ),
     accent: {
-      colors: everynoiseArtist.then((artist) => ({ color: artist?.style.color })),
+      colors: everynoiseArtist.then((artist) => ({ color: artist?.color })),
     } satisfies PageAccent,
     playback: everynoiseArtist.then(
       (artist) =>
@@ -112,24 +124,61 @@ export function loadArtist({
   };
 }
 
-export async function artistHead({ artist, genres, path }: ArtistData) {
-  const description = `browse albums, tracks, and genres for ${artist.artistName}`;
+export async function artistHead(data: ArtistData) {
+  const { artist, albums, path } = data;
+  const name = artist.artistName;
 
   // only crawlers render on the server, and embeds like discord only read the head
-  const names = $itunes.ssrForCrawlers()
-    ? await genres.then(({ colored, plain }) => [...colored.map((g) => g.genreName), ...plain])
-    : [];
+  const [genres, article, similar] = $itunes.ssrForCrawlers()
+    ? await Promise.all([data.genres, data.wikipedia.summary, data.similar])
+    : [undefined, null, []];
 
-  return pageHead({
-    title: `${artist.artistName} discography`,
-    description: names.length ? `${description}\n${names.join(", ")}` : description,
+  // only everynoise genres surely have a page
+  const mainGenre = genres?.colored[0]?.genreName;
+  const genreNames = genres
+    ? [...genres.colored.map((genre) => genre.genreName), ...genres.plain]
+    : [];
+  const image = article?.image?.src ?? (albums[0] && getBigItunesArtwork(albums[0]));
+
+  return musicHead({
+    title: `${name} discography`,
+    description: artistDescription({
+      name,
+      genres: genreNames,
+      releases: albums,
+      similar: similar.map((artist) => artist.name),
+    }),
     path,
+    artwork: image,
+    type: "profile",
+    index: !data.isEmpty,
+    breadcrumbs: [
+      ...(mainGenre ? [{ name: mainGenre, path: `/genre/${genreNameToSlug(mainGenre)}` }] : []),
+      { name, path },
+    ],
+    jsonLd: {
+      "@type": "MusicGroup",
+      name,
+      genre: genreNames,
+      image,
+      sameAs: article?.url,
+      album: albums.length
+        ? albums.slice(0, 20).map((album) => ({
+            "@type": "MusicAlbum",
+            name: album.collectionName,
+            url: absoluteUrl(musicPath(albumParams(album))),
+            datePublished: album.releaseDate,
+          }))
+        : undefined,
+    },
   });
 }
 
 export function ArtistPage({
   artist,
   albums,
+  releasesFailed,
+  similar,
   collaborators,
   wikipedia,
   genres,
@@ -171,9 +220,24 @@ export function ArtistPage({
           >
             {(collaborators) => <Collaborators collaborators={collaborators} />}
           </AsyncContent>
+
+          {/* no placeholder, as artists that everynoise doesnt know have none */}
+          <AsyncContent promise={similar} label="Loading similar artists">
+            {(artists) =>
+              artists.length > 0 && (
+                <Section title="similar artists">
+                  <div className="flex flex-wrap gap-x-4 gap-y-2">
+                    {artists.map(({ artistId, name }) => (
+                      <ArtistLink key={artistId} name={name} artistId={artistId} />
+                    ))}
+                  </div>
+                </Section>
+              )
+            }
+          </AsyncContent>
         </div>
       }
-      trailing={<Discography releases={albums} />}
+      trailing={<Discography releases={albums} failed={releasesFailed} />}
     />
   );
 }
@@ -259,7 +323,7 @@ function Collaborators({ collaborators }: { collaborators: Collaborator[] }) {
   );
 }
 
-function Discography({ releases }: { releases: ResultAlbum[] }) {
+function Discography({ releases, failed }: { releases: ResultAlbum[]; failed: boolean }) {
   const { filter = "All" } = musicRoute.useSearch();
   const navigate = musicRoute.useNavigate();
 
@@ -300,7 +364,11 @@ function Discography({ releases }: { releases: ResultAlbum[] }) {
         </div>
       </div>
 
-      {!years.length && <p role="status">no releases found</p>}
+      {!years.length && (
+        <p role="status">
+          {failed ? "the releases did not load. try again in a moment" : "no releases found"}
+        </p>
+      )}
 
       {years.map(({ year, entries }) => (
         <section

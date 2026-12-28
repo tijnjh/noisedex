@@ -9,6 +9,7 @@ import { getBigItunesArtwork } from "#lib/api/platforms/itunes-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import { resolveArtistCredit } from "#lib/artist-credit";
 import { musicHead } from "#lib/head";
+import { releaseBreadcrumbs } from "#lib/music-links";
 import { artworkAccent } from "#lib/page-accent";
 import { albumLinks } from "#lib/platform-links";
 import { itunesPlayback } from "#lib/playback";
@@ -44,6 +45,7 @@ export function albumHead({ album, tracks, path }: AlbumData) {
     path,
     artwork,
     type: "music.album",
+    breadcrumbs: releaseBreadcrumbs(album, { name: album.collectionName, path }),
     jsonLd: {
       "@type": "MusicAlbum",
       name: album.collectionName,

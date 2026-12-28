@@ -29,10 +29,6 @@ export interface Artist {
   preview: Preview;
 }
 
-export interface ArtistMeta extends Artist {
-  genres: Genre[];
-}
-
 interface Style {
   color: string;
 }
