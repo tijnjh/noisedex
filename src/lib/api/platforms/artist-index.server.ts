@@ -11,8 +11,8 @@ import { genreNameToSlug, type Genre } from "./everynoise-data";
 import { getAllGenres, getGenreBySlug } from "./everynoise.server";
 
 async function read<T>(name: string) {
-  // the binding ignores the host, but it needs a full url
-  const response = await env.ASSETS.fetch(`https://assets.local${artistIndexPath}/${name}.json`);
+  // the binding needs a full url. production ignores the host, but the dev server blocks unknown ones
+  const response = await env.ASSETS.fetch(`https://localhost${artistIndexPath}/${name}.json`);
 
   if (!response.ok) throw new Error(`artist index ${name}: ${response.status}`);
   return (await response.json()) as T;
