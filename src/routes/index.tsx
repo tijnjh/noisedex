@@ -33,11 +33,17 @@ function RouteComponent() {
 
   const sortedGenres = useMemo(() => {
     const term = query.toLowerCase();
-    const filtered = term
-      ? genres.filter((genre) => genre.genreName.toLowerCase().includes(term))
-      : genres;
+    const matches = (name: string) => name.toLowerCase().includes(term);
+
+    const filtered = genres.filter(
+      ({ genreName, parentName }) =>
+        matches(genreName) &&
+        // a localized genre is under the globe of its parent, unless the filter hides the parent.
+        // crawlers cant open the globe, so they get them all
+        (forCrawler || !parentName || !matches(parentName)),
+    );
     return sort.apply(filtered);
-  }, [genres, query, sort]);
+  }, [genres, query, sort, forCrawler]);
 
   return (
     <Layout>

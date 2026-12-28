@@ -4,9 +4,13 @@ import * as v from "valibot";
 
 export const getAllGenres = createServerFn().handler(() => server.getAllGenres());
 
-export const getGenreBySlug = createServerFn()
+export const getGenrePage = createServerFn()
   .validator(v.string())
-  .handler(({ data }) => server.getGenreBySlug(data));
+  .handler(({ data }) => server.getGenrePage(data));
+
+export const getLocalizedGenres = createServerFn()
+  .validator(v.string())
+  .handler(({ data }) => server.getLocalizedGenres(data));
 
 export const findSimilarGenres = createServerFn()
   .validator(v.string())

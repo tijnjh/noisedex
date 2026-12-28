@@ -2,6 +2,10 @@ export interface Genre {
   genreName: string;
   style: Style;
   preview: Preview;
+  // of a localized genre, like rock for german rock
+  parentName?: string;
+  // how many localized genres it has
+  localizedCount?: number;
 }
 
 export interface GenreMeta {
@@ -10,6 +14,7 @@ export interface GenreMeta {
   preview?: Preview;
   artists: Artist[];
   relatedGenres: Genre[];
+  parentName?: string;
   links?: GenreLink[];
 }
 

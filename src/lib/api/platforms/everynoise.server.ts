@@ -1,5 +1,6 @@
 import { cached, day } from "../../cache.server";
 import { genreNameToSlug, type Genre, type GenreMeta } from "./everynoise-data";
+import { localizedCount, parentGenreName } from "./localized-genres";
 import uFuzzy from "@leeoniya/ufuzzy";
 import { isResponseError, up } from "up-fetch";
 
@@ -34,12 +35,51 @@ async function fetchIfExists<T>(path: string) {
   }
 }
 
-export const getAllGenres = cached(() => everynoiseFetch<Genre[]>("/genres.json"), day);
+const withLocalized = (genre: Genre): Genre => ({
+  ...genre,
+  parentName: parentGenreName(genre.genreName),
+  localizedCount: localizedCount(genre.genreName),
+});
 
-export const getGenreBySlug = cached(
-  (genreSlug: string) => fetchIfExists<GenreMeta>(`/genres/${genreSlug}.json`),
+export const getAllGenres = cached(
+  async () => (await everynoiseFetch<Genre[]>("/genres.json")).map(withLocalized),
   day,
 );
+
+// in the order of getAllGenres: the most popular first
+export async function getLocalizedGenres(parentName: string) {
+  const genres = await getAllGenres();
+  return genres.filter((genre) => genre.parentName === parentName);
+}
+
+export const getGenreBySlug = cached(async (genreSlug: string) => {
+  const genre = await fetchIfExists<GenreMeta>(`/genres/${genreSlug}.json`);
+  return (
+    genre && {
+      ...genre,
+      relatedGenres: genre.relatedGenres.map(withLocalized),
+      parentName: parentGenreName(genre.genreName),
+    }
+  );
+}, day);
+
+// the page still works without the localized genres, so it doesnt fail with them
+export async function getGenrePage(genreSlug: string) {
+  const genre = await getGenreBySlug(genreSlug);
+  if (!genre) return;
+
+  const localizedGenres = localizedCount(genre.genreName)
+    ? await getLocalizedGenres(genre.genreName).catch(() => [])
+    : [];
+  const localizedNames = new Set(localizedGenres.map(({ genreName }) => genreName));
+
+  return {
+    ...genre,
+    localizedGenres,
+    // each genre shows once on the page
+    relatedGenres: genre.relatedGenres.filter(({ genreName }) => !localizedNames.has(genreName)),
+  };
+}
 
 const fuzzy = new uFuzzy({ intraMode: 1, intraIns: 1 });
 

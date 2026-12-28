@@ -49,6 +49,10 @@ when everynoise-json changes, build the index again from a checkout of it, and s
 node src/scripts/build-artist-index.ts ../everynoise-json
 ```
 
+## localized genres
+
+`src/lib/api/platforms/localized-genres.json` lists the versions of a genre from one place or language, like german rock under rock. the homepage folds them under the globe of their parent, and the page of the parent lists them. the list is checked by hand: a new everynoise genre stays on the homepage until you add it. a genre that is a parent cant be in the list of another one
+
 ## saved artists
 
 the D1 database `noisedex-music` keeps the last itunes answer for each artist in the index. crawlers get a saved artist without a call to itunes for 30 days, and after that only when itunes fails. album and track pages use the saved data of their artist when itunes fails (`x-music-source: store`)

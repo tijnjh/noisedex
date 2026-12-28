@@ -13,6 +13,7 @@ export function Layout({
   children,
   artwork,
   portrait,
+  aboveTitle,
   leading,
   trailing,
 }: {
@@ -26,6 +27,8 @@ export function Layout({
   artwork?: { src: string; alt: string; vt?: string };
   // a smaller image above the title, for pages without square artwork
   portrait?: ReactNode;
+  // a line of text above the title, like the parent of a genre
+  aboveTitle?: ReactNode;
   leading?: ReactNode;
   trailing?: ReactNode;
 }) {
@@ -88,6 +91,9 @@ export function Layout({
 
             {/* hidden until an image arrives; -mb-6 keeps the usual space above the title */}
             {portrait && <div className="mt-6 -mb-6 hidden has-[img]:block">{portrait}</div>}
+
+            {/* -mb-9 brings it closer to the title than the usual gap */}
+            {aboveTitle && <div className="mt-6 -mb-9">{aboveTitle}</div>}
 
             <m.h1
               ref={titleRef}

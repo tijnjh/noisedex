@@ -1,3 +1,5 @@
+import { ChevronDownIcon } from "#components/icons/ChevronDownIcon";
+import { GlobeIcon } from "#components/icons/GlobeIcon";
 import { MicIcon } from "#components/icons/MicIcon";
 import { PaletteIcon } from "#components/icons/PaletteIcon";
 import { usePopover } from "#components/popover";
@@ -10,7 +12,7 @@ import { useExampleTrackHover } from "#components/play-button";
 import { StatusPage } from "#components/status-page";
 import { WikipediaDescription } from "#components/wikipedia-description";
 import * as $everynoise from "#lib/api/platforms/everynoise";
-import type { Artist, Genre } from "#lib/api/platforms/everynoise-data";
+import { genreNameToSlug, type Artist, type Genre } from "#lib/api/platforms/everynoise-data";
 import * as $wikipedia from "#lib/api/platforms/wikipedia";
 import { siteName } from "#lib/constants";
 import { pageHead } from "#lib/head";
@@ -21,7 +23,7 @@ import { previewPlayback } from "#lib/playback";
 import { sortByColorSimilarity } from "#lib/color-sort";
 import { capitalizeWords } from "#lib/utils";
 import { cn } from "cn";
-import { createFileRoute, linkOptions, notFound, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, linkOptions, notFound, redirect } from "@tanstack/react-router";
 import { hapticTrigger } from "ios-haptics";
 import { LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
@@ -31,7 +33,7 @@ export const Route = createFileRoute("/genre/$slug")({
   loader: async ({ params }) => {
     if (!/^[a-z0-9]+$/.test(params.slug)) throw await genreNotFound(params.slug);
 
-    const genre = await $everynoise.getGenreBySlug({ data: params.slug });
+    const genre = await $everynoise.getGenrePage({ data: params.slug });
 
     // wikipedia often says "folk music" where everynoise just has "folk"
     if (!genre && params.slug.endsWith("music")) {
@@ -90,6 +92,20 @@ function RouteComponent() {
     <Layout
       title={genre.genreName}
       titleClassName="capitalize"
+      aboveTitle={
+        genre.parentName && (
+          <Link
+            to="/genre/$slug"
+            params={{ slug: genreNameToSlug(genre.parentName) }}
+            aria-label={`Parent genre: ${genre.parentName}`}
+            title="parent genre"
+            className="flex link items-center gap-2 capitalize"
+          >
+            <GlobeIcon className="size-5 shrink-0" aria-hidden="true" />
+            {genre.parentName}
+          </Link>
+        )
+      }
       leading={
         <div className="flex flex-col gap-6 lg:mb-32">
           <div className="flex flex-col has-data-wikipedia-article:gap-6">
@@ -117,10 +133,46 @@ function RouteComponent() {
               </div>
             </>
           )}
+
+          {genre.localizedGenres.length > 0 && (
+            // keyed, so the next genre starts collapsed
+            <LocalizedSection key={genre.genreName} genres={genre.localizedGenres} />
+          )}
         </div>
       }
       trailing={<GenreArtists artists={genre.artists} />}
     />
+  );
+}
+
+// large screens show them all, in their own column. on small ones the artists come after, so there
+// it starts with twelve
+function LocalizedSection({ genres }: { genres: Genre[] }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <h2 className="section-divider">localized genres</h2>
+
+      <div className={cn("cool-grid", !open && "max-lg:[&>:nth-child(n+13)]:hidden")}>
+        {genres.map((genre) => (
+          <GenreChip key={genre.genreName} genre={genre} />
+        ))}
+      </div>
+
+      {genres.length > 12 && !open && (
+        <button
+          ref={hapticTrigger}
+          data-cuelume-toggle
+          type="button"
+          className="btn self-start lg:hidden"
+          onClick={() => setOpen(true)}
+        >
+          <ChevronDownIcon className="size-5 shrink-0" aria-hidden="true" />
+          show all {genres.length}
+        </button>
+      )}
+    </>
   );
 }
 

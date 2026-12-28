@@ -49,7 +49,10 @@ export const getEverynoiseArtist = cached(async (id: number) => {
 
   const genres = indexed.genreNames.flatMap((name): Genre[] => {
     const genre = allGenres.find(({ genreName }) => genreName === name);
-    return genre ? [{ genreName: name, style: genre.style, preview: genre.preview }] : [];
+    if (!genre) return [];
+
+    const { style, preview, localizedCount } = genre;
+    return [{ genreName: name, style, preview, localizedCount }];
   });
 
   const artists = mainGenre?.artists ?? [];
