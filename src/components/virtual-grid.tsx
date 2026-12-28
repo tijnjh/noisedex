@@ -6,10 +6,13 @@ export function VirtualGrid<T>({
   entries,
   children,
   getKey,
+  renderAll = false,
 }: {
   entries: T[];
   children: (entry: T) => ReactNode;
   getKey: (entry: T) => Key;
+  // starts with every entry, for a server render: there is no viewport to measure there
+  renderAll?: boolean;
 }) {
   const parentRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -67,6 +70,7 @@ export function VirtualGrid<T>({
     estimateSize: () => itemHeight,
     gap,
     overscan: 8,
+    initialRect: { width: 0, height: renderAll ? 1_000_000 : 0 },
     scrollMargin: viewport.paddingTop,
   });
 
