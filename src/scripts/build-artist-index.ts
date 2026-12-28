@@ -16,7 +16,12 @@ if (!source) throw new Error("usage: build-artist-index.ts <path to everynoise-j
 
 interface GenrePage {
   genreName: string;
-  artists: { itunesId: number | null; artistName: string; style: { fontSize: string } }[];
+  artists: {
+    spotifyId: string;
+    itunesId: number | null;
+    artistName: string;
+    style: { fontSize: string };
+  }[];
 }
 
 interface IndexedArtist {
@@ -29,21 +34,37 @@ const topSize = 120;
 const middleSize = 105;
 
 const genreFolder = path.join(source, "data-min/genres");
-const artists = new Map<number, IndexedArtist>();
+// itunes id -> spotify id -> artist
+const candidates = new Map<number, Map<string, IndexedArtist>>();
 const genreNames: string[] = [];
 
 for (const file of (await readdir(genreFolder)).sort()) {
   const page: GenrePage = JSON.parse(await readFile(path.join(genreFolder, file), "utf8"));
   genreNames.push(page.genreName);
 
-  for (const { itunesId, artistName, style } of page.artists) {
+  for (const { spotifyId, itunesId, artistName, style } of page.artists) {
     if (!itunesId) continue;
 
-    const artist = artists.get(itunesId) ?? { name: artistName, genres: [] };
+    const sharing = candidates.get(itunesId) ?? new Map<string, IndexedArtist>();
+    const artist = sharing.get(spotifyId) ?? { name: artistName, genres: [] };
     artist.genres.push({ name: page.genreName, size: parseInt(style.fontSize) });
-    artists.set(itunesId, artist);
+    sharing.set(spotifyId, artist);
+    candidates.set(itunesId, sharing);
   }
 }
+
+const largestSize = ({ genres }: IndexedArtist) => Math.max(...genres.map(({ size }) => size));
+
+// itunes ids are matched by name, so different artists with one name can share an id. only the most
+// prominent one counts, or the rapper logic also gets the genres of a czech rapper
+const artists = new Map(
+  [...candidates].map(([id, sharing]) => [
+    id,
+    [...sharing.values()].sort(
+      (a, b) => largestSize(b) - largestSize(a) || b.genres.length - a.genres.length,
+    )[0],
+  ]),
+);
 
 const genreIndex = new Map(genreNames.map((name, index) => [name, index]));
 const shards: ArtistIndexShard[] = Array.from({ length: artistShardCount }, () => ({}));
