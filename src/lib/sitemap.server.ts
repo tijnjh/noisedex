@@ -1,8 +1,5 @@
 import { siteUrl } from "#lib/constants";
 
-// google reads at most 50,000 urls per sitemap
-export const sitemapUrlLimit = 50_000;
-
 const escapeXml = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -19,6 +16,4 @@ export const urlsetResponse = (paths: string[]) => xmlResponse("urlset", "url", 
 export const sitemapIndexResponse = (paths: string[]) =>
   xmlResponse("sitemapindex", "sitemap", paths);
 
-export const artistSitemapPath = (page: number) => `/sitemaps/artists-${page}.xml`;
-
-export const artistSitemapCount = (artistCount: number) => Math.ceil(artistCount / sitemapUrlLimit);
+export const artistSitemapPath = (name: string) => `/sitemaps/artists-${name}.xml`;

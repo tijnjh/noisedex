@@ -1,23 +1,23 @@
-import { getMappedArtistIds } from "#lib/api/platforms/everynoise.server";
-import { encodeItunesId } from "#lib/api/platforms/itunes-data";
-import { artistSitemapCount, sitemapUrlLimit, urlsetResponse } from "#lib/sitemap.server";
+import { getSitemapArtists, getSitemapNames } from "#lib/api/platforms/artist-index.server";
+import { artistParams, musicPath } from "#lib/music-links";
+import { urlsetResponse } from "#lib/sitemap.server";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/sitemaps/artists-{$page}.xml")({
   server: {
     handlers: {
+      // "top" has the best known artists, and the numbered ones have the rest
       GET: async ({ params }) => {
-        const artistIds = await getMappedArtistIds();
+        const names = await getSitemapNames();
+        if (!names.includes(params.page)) return new Response("Not found", { status: 404 });
 
-        const page = /^[1-9]\d*$/.test(params.page) ? Number(params.page) : 0;
+        const artists = await getSitemapArtists(params.page);
 
-        if (page < 1 || page > artistSitemapCount(artistIds.length)) {
-          return new Response("Not found", { status: 404 });
-        }
-
-        const chunk = artistIds.slice((page - 1) * sitemapUrlLimit, page * sitemapUrlLimit);
-
-        return urlsetResponse(chunk.map((id) => `/${encodeItunesId(id)}`));
+        return urlsetResponse(
+          artists.map(([artistId, artistName]) =>
+            musicPath(artistParams({ artistId, artistName })),
+          ),
+        );
       },
     },
   },

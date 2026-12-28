@@ -77,6 +77,11 @@ export default defineConfig({
     },
   },
   fmt: {
-    ignorePatterns: ["src/routeTree.gen.ts", "pnpm-lock.yaml", "public/fonts/**"],
+    ignorePatterns: [
+      "src/routeTree.gen.ts",
+      "pnpm-lock.yaml",
+      "public/fonts/**",
+      "public/artist-index/**",
+    ],
   },
 });

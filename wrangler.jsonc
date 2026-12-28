@@ -11,6 +11,9 @@
   // previews stay on workers.dev, which tells search engines not to index them
   "preview_urls": true,
 
+  // lets the server read public/artist-index. requests to static assets are free
+  "assets": { "binding": "ASSETS" },
+
   "observability": { "enabled": true },
 
   // caps cpu time per request, so one runaway request can't burn through the paid plan.
@@ -19,7 +22,7 @@
 
   // a secret, so deploys keep it. set it with `wrangler secret put ITUNES_PROXY`,
   // and for previews with `wrangler preview base-config secret put ITUNES_PROXY`.
-  // deploys fail while it is missing, as without it every page that crawlers request is a 503
+  // deploys fail while it is missing, as without it crawlers get no releases
   "secrets": { "required": ["ITUNES_PROXY"] },
 
   "previews": {},

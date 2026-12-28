@@ -19,6 +19,8 @@ export interface GenreLink {
 }
 
 export interface Artist {
+  // where everynoise draws the artist on the genre page: artists that sound alike are close
+  positioning?: { top: number; left: number };
   spotifyId: string;
   // null when unmatched or not looked up yet
   itunesId: number | null;
