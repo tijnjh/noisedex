@@ -49,6 +49,18 @@ when everynoise-json changes, build the index again from a checkout of it, and s
 node src/scripts/build-artist-index.ts ../everynoise-json
 ```
 
+## saved artists
+
+the D1 database `noisedex-music` keeps the last itunes answer for each artist in the index. crawlers get a saved artist without a call to itunes for 30 days, and after that only when itunes fails. album and track pages use the saved data of their artist when itunes fails (`x-music-source: store`)
+
+the spending caps of cloudflare dont cover D1. the code writes each artist once in 30 days at most
+
+run new migrations before the push that needs them. use `--local` for `pnpm preview`:
+
+```sh
+pnpm wrangler d1 migrations apply noisedex-music --remote
+```
+
 ## itunes proxy
 
 itunes blocks cloudflare's IPs, so production calls itunes through a proxy:

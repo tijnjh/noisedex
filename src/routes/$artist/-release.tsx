@@ -1,5 +1,6 @@
 import { LoadingPage } from "#components/status-page";
 import { getIndexedArtist } from "#lib/api/platforms/artist-index";
+import { readRelease } from "#lib/api/platforms/artist-store.server";
 import * as $itunes from "#lib/api/platforms/itunes";
 import { parseIdSegment } from "#lib/api/platforms/itunes-data";
 import { musicSourceHeader, upstreamFailureHeader } from "#lib/constants";
@@ -21,6 +22,7 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 
 type Music =
   | NonNullable<Awaited<ReturnType<typeof $itunes.getMusic>>>
+  | NonNullable<Awaited<ReturnType<typeof readRelease>>>
   | ({ type: "artist" } & Parameters<typeof loadArtist>[0]);
 
 export const pendingMusicPage = () => <LoadingPage label="Loading music" />;
@@ -32,9 +34,11 @@ function canonicalParams(music: Music): MusicParams {
 
     case "album": {
       const { album, tracks } = music;
+      // saved albums can miss tracks
+      const trackCount = "isPartial" in music ? album.trackCount : tracks.length;
 
       // a single is just its one track, so that's where it lives
-      if (isSingleRelease(album.collectionName, tracks.length)) {
+      if (tracks.length && isSingleRelease(album.collectionName, trackCount)) {
         return trackParams(tracks[0]);
       }
 
@@ -63,10 +67,19 @@ function getMusic(id: number) {
   return lastMusic.music;
 }
 
-// when itunes fails, crawlers get the artist from our own index. other music isnt in there, so
-// server.ts turns that page into a 503, which crawlers retry later
+// when itunes fails, crawlers get an artist from our own index, and an album or track from the
+// saved data of its artist. without either, server.ts turns the page into a 503, which crawlers
+// retry later
 const loadWithoutItunes = createIsomorphicFn()
-  .server(async (id: number, error: unknown): Promise<Music> => {
+  .server(async (id: number, params: MusicParams, error: unknown): Promise<Music> => {
+    const artistId = params.release && parseIdSegment(params.artist);
+    const release = artistId ? await readRelease(artistId, id) : undefined;
+
+    if (release) {
+      setResponseHeader(musicSourceHeader, "store");
+      return release;
+    }
+
     const indexed = await getIndexedArtist({ data: id }).catch(() => undefined);
 
     if (!indexed) {
@@ -79,13 +92,15 @@ const loadWithoutItunes = createIsomorphicFn()
 
     return { type: "artist", artist, albums: [], tracks: [], indexedGenres: genreNames };
   })
-  .client((_id: number, error: unknown): Promise<Music> => Promise.reject(error));
+  .client((_id: number, _params: MusicParams, error: unknown): Promise<Music> =>
+    Promise.reject(error),
+  );
 
 export async function loadMusic(params: MusicParams) {
   const id = parseIdSegment(params.release ?? params.artist);
   if (id === undefined) throw notFound();
 
-  const music = await getMusic(id).catch((error) => loadWithoutItunes(id, error));
+  const music = await getMusic(id).catch((error) => loadWithoutItunes(id, params, error));
   if (!music) throw notFound();
 
   const canonical = canonicalParams(music);

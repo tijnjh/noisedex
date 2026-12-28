@@ -20,13 +20,23 @@ import { Fragment } from "react";
 type AlbumData = ReturnType<typeof loadAlbum> & { path: string };
 
 // unawaited promises stream in after the page
-export function loadAlbum({ album, tracks }: { album: ResultAlbum; tracks: ResultMusicTrack[] }) {
+export function loadAlbum({
+  album,
+  tracks,
+  isPartial = false,
+}: {
+  album: ResultAlbum;
+  tracks: ResultMusicTrack[];
+  // itunes failed, and the saved data misses tracks
+  isPartial?: boolean;
+}) {
   const { collectionName, artistName } = album;
 
   return {
     album,
     artists: resolveArtistCredit(album.artistName, album.artistId),
     tracks,
+    isPartial,
     // the title's play button plays the first track's preview
     playback: tracks[0]?.previewUrl
       ? { track: itunesPlayback(tracks[0]), note: "track 1" }
@@ -36,12 +46,14 @@ export function loadAlbum({ album, tracks }: { album: ResultAlbum; tracks: Resul
   };
 }
 
-export function albumHead({ album, tracks, path }: AlbumData) {
+export function albumHead({ album, tracks, isPartial, path }: AlbumData) {
   const artwork = getBigItunesArtwork(album);
 
   return musicHead({
     title: `${album.collectionName} by ${album.artistName}`,
-    description: tracks.map((t) => `${t.trackNumber}. ${t.trackName}`).join("\n"),
+    description:
+      tracks.map((t) => `${t.trackNumber}. ${t.trackName}`).join("\n") ||
+      `an album by ${album.artistName}, released ${formatReleaseDate(album.releaseDate)}`,
     path,
     artwork,
     type: "music.album",
@@ -53,7 +65,7 @@ export function albumHead({ album, tracks, path }: AlbumData) {
       datePublished: album.releaseDate,
       genre: album.primaryGenreName,
       image: artwork,
-      numTracks: tracks.length,
+      numTracks: isPartial ? album.trackCount : tracks.length,
       track: tracks.map((track) => ({
         "@type": "MusicRecording",
         name: track.trackName,
@@ -64,7 +76,7 @@ export function albumHead({ album, tracks, path }: AlbumData) {
   });
 }
 
-export function AlbumPage({ album, artists, tracks, playback, wikipedia }: AlbumData) {
+export function AlbumPage({ album, artists, tracks, isPartial, playback, wikipedia }: AlbumData) {
   return (
     <Layout
       title={album.collectionName}
@@ -110,7 +122,11 @@ export function AlbumPage({ album, artists, tracks, playback, wikipedia }: Album
         <ContentPane label="Track list" className="overflow-x-clip pb-32">
           <PaneTitle>tracks</PaneTitle>
 
-          {!tracks.length && <p role="status">no tracks found</p>}
+          {isPartial ? (
+            <p role="status">some tracks did not load. try again in a moment</p>
+          ) : (
+            !tracks.length && <p role="status">no tracks found</p>
+          )}
 
           <div className="flex w-full flex-col gap-3">
             {tracks.map((track, i) => (

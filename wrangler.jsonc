@@ -14,6 +14,16 @@
   // lets the server read public/artist-index. requests to static assets are free
   "assets": { "binding": "ASSETS" },
 
+  // the saved itunes data of artists. the spending caps of the account dont cover d1, so
+  // artist-store.server.ts limits what it writes. previews go without
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "noisedex-music",
+      "database_id": "efb02266-7efd-43ca-8f98-30b52634b7f2",
+    },
+  ],
+
   "observability": { "enabled": true },
 
   // caps cpu time per request, so one runaway request can't burn through the paid plan.

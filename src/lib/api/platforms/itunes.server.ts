@@ -1,4 +1,6 @@
 import { cached } from "../../cache.server";
+import { waitUntil } from "cloudflare:workers";
+import { readArtist, saveArtist } from "./artist-store.server";
 import * as catalog from "./itunes-catalog";
 
 // itunes 403s our prod ip, so when ITUNES_PROXY (a base url like https://some-itunes-proxy.fly.dev)
@@ -56,7 +58,28 @@ function resilient<Args extends unknown[], T>(name: string, load: (...args: Args
   };
 }
 
-export const getMusic = cached(resilient("getMusic", catalog.getMusic));
+const loadMusic = resilient("getMusic", catalog.getMusic);
+
+const getItunesMusic = cached(async (id: number, country: catalog.StoreCountry) => {
+  const music = await loadMusic(id, country);
+  // one row per artist, so only from the store that most crawlers get
+  if (music?.type === "artist" && country === "us") waitUntil(saveArtist(music));
+  return music;
+});
+
+// a saved artist doesnt ask itunes until it is old, and then stays in use if itunes fails
+export async function getMusic(id: number, country: catalog.StoreCountry) {
+  const saved = await readArtist(id);
+  if (saved?.isFresh) return saved.music;
+
+  try {
+    return await getItunesMusic(id, country);
+  } catch (error) {
+    if (saved) return saved.music;
+    throw error;
+  }
+}
+
 export const getArtistNames = cached(resilient("getArtistNames", catalog.getArtistNames));
 export const searchArtists = cached(resilient("searchArtists", catalog.searchArtists));
 export const searchMusic = cached(resilient("searchMusic", catalog.searchMusic));
