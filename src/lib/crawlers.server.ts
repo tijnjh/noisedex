@@ -2,7 +2,17 @@ import { siteUrl } from "./constants";
 
 const crawlDelaySeconds = 20;
 
-const slowCrawlers = ["ClaudeBot", "anthropic-ai", "SemrushBot", "AhrefsBot"];
+// without facebookexternalhit, which makes the link previews
+const slowCrawlers = [
+  "ClaudeBot",
+  "anthropic-ai",
+  "SemrushBot",
+  "AhrefsBot",
+  "meta-externalagent",
+  "meta-webindexer",
+  "GPTBot",
+  "MJ12bot",
+];
 
 const slowCrawler = new RegExp(slowCrawlers.join("|"), "i");
 
