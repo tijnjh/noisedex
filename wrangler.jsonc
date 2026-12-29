@@ -24,7 +24,12 @@
     },
   ],
 
-  "observability": { "enabled": true },
+  // console logs stay, per-request invocation logs do not: they bill as log
+  // ingestion, and crawler traffic makes that the biggest line on the bill
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+  },
 
   // caps cpu time per request, so one runaway request can't burn through the paid plan.
   // the slowest normal requests (p99.9) take about 400 ms
